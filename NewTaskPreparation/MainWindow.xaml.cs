@@ -188,9 +188,10 @@ namespace NewTaskPreparation
             {
                 return;
             }
-
-            string Summary = resIssue.Fields.Summary;
-            TbTaskName.Text = Summary;
+            
+            TbTaskName.Text = resIssue.Fields.Summary;
+            TbProjectName.Text = resIssue.Fields.Project.Name;
+            
         }
 
         private void UpdateTextFields(TaskInfo taskInfo)
@@ -359,6 +360,7 @@ namespace NewTaskPreparation
                 {
                     TbTaskNumber.Text = taskInfo.TaskNumber;
                     TbTaskName.Text = taskInfo.TaskName;
+                    TbProjectName.Text = taskInfo.ProjectName;
                     TbTaskLink.Text = taskInfo.TaskLink;
                     TbTaskFolder.Text = taskInfo.TaskFolder;
                     TbFullTaskName.Text = taskInfo.FullTaskName;
@@ -393,11 +395,12 @@ namespace NewTaskPreparation
 
         private void btnCreateTask_Click(object sender, RoutedEventArgs e)
         {
-            string TaskNumber = TbTaskNumber.Text.Trim();
-            string TaskName = TbTaskName.Text.Trim();
-            if (!string.IsNullOrEmpty(TaskNumber) && !string.IsNullOrEmpty(TaskName))
+            string taskNumber = TbTaskNumber.Text.Trim();
+            string taskName = TbTaskName.Text.Trim();
+            string projectName = TbProjectName.Text.Trim();
+            if (!string.IsNullOrEmpty(taskNumber) && !string.IsNullOrEmpty(taskName))
             {
-                TaskInfo taskInfo = new TaskInfo(TaskNumber, TaskName);
+                TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
                 TbTaskFolder.Text = taskInfo.TaskFolder;
                 TbFullTaskName.Text = taskInfo.FullTaskName;
                 taskInfo.SaveData();

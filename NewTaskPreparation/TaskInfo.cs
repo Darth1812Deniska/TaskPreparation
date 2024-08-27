@@ -38,6 +38,7 @@ namespace NewTaskPreparation
         public double TodayTaskDuration => GetTodayTaskDuration();
         public double RoundedTodayTaskDuration => GetRoundedTodayTaskDuration();
         public string Note { get; set; }
+        public string ProjectName { get; set; }
         
 
         public int NotificationsCount
@@ -55,10 +56,11 @@ namespace NewTaskPreparation
         {
         }
 
-        public TaskInfo(string taskNumber, string taskName)
+        public TaskInfo(string taskNumber, string taskName, string projectName)
         {
             TaskNumber = taskNumber.Trim().TrimEnd('.');
             TaskName = taskName.Trim().TrimEnd('.');
+            ProjectName = projectName;
             TaskStarts = new List<DateTime>();
             TaskStops = new List<DateTime>();
             FullTaskName = $"[{TaskNumber}] - {TaskName}";

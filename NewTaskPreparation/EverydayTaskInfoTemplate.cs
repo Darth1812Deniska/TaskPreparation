@@ -6,9 +6,9 @@ namespace NewTaskPreparation
 {
     public class EverydayTaskInfoTemplate
     {
-        private string name;
+        private string _name;
 
-        public string Name { get => name; set => name = value; }
+        public string Name { get => _name; set => _name = value; }
 
         public EverydayTaskInfoTemplate(string name)
         {
@@ -42,9 +42,9 @@ namespace NewTaskPreparation
     public static class EverydayTaskInfoTemplates
     {
         private const string EverydayTaskInfoTemplateName = "EverydayTaskInfoTemplates.xml";
-        private static EverydayTaskInfoTemplateCollection items;
+        private static EverydayTaskInfoTemplateCollection _items;
 
-        public static EverydayTaskInfoTemplateCollection Items => items;
+        public static EverydayTaskInfoTemplateCollection Items => _items;
         public static void Load()
         {
             EverydayTaskInfoTemplateCollection orderInfos = new EverydayTaskInfoTemplateCollection(); ;
@@ -56,15 +56,15 @@ namespace NewTaskPreparation
                     orderInfos = (EverydayTaskInfoTemplateCollection)serializer.Deserialize(fs);
                 }
             }
-            items = orderInfos;
+            _items = orderInfos;
         }
 
         public static void Save()
         {
-            XmlSerializer serializer = new XmlSerializer(items.GetType());
+            XmlSerializer serializer = new XmlSerializer(_items.GetType());
             using (FileStream fs = new FileStream(EverydayTaskInfoTemplateName, FileMode.Create))
             {
-                serializer.Serialize(fs, items);
+                serializer.Serialize(fs, _items);
             }
         }
     }

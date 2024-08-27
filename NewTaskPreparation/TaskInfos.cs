@@ -6,9 +6,9 @@ namespace NewTaskPreparation
     public static class TaskInfos
     {
         private const string TaskInfosFileName = "TaskInfos.xml";
-        private static TaskInfoCollection items;
+        private static TaskInfoCollection _items;
 
-        public static TaskInfoCollection Items => items;
+        public static TaskInfoCollection Items => _items;
 
         public static void Load()
         {
@@ -23,15 +23,15 @@ namespace NewTaskPreparation
                 }
             }
 
-            items = orderInfos;
+            _items = orderInfos;
         }
 
         public static void Save()
         {
-            XmlSerializer serializer = new XmlSerializer(items.GetType());
+            XmlSerializer serializer = new XmlSerializer(_items.GetType());
             using (FileStream fs = new FileStream(TaskInfosFileName, FileMode.Create))
             {
-                serializer.Serialize(fs, items);
+                serializer.Serialize(fs, _items);
             }
         }
     }

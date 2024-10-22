@@ -302,6 +302,7 @@ namespace NewTaskPreparation
             LbTaskInfos.SelectedItem = null;
             TbTaskNumber.Text = string.Empty;
             TbTaskName.Text = string.Empty;
+            TbProjectName.Text = string.Empty;
             TbTaskLink.Text = string.Empty;
             TbTaskFolder.Text = string.Empty;
             TbFullTaskName.Text = string.Empty;

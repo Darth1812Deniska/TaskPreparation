@@ -13,8 +13,15 @@ using Dapplo.Jira;
 using Dapplo.Jira.Query;
 using Dapplo.Jira.Entities;
 using System.Diagnostics;
-using Microsoft.Toolkit.Uwp.Notifications;
+using System.Windows.Forms;
+using Application = System.Windows.Application;
+using Button = System.Windows.Controls.Button;
+using Clipboard = System.Windows.Clipboard;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using MessageBox = System.Windows.MessageBox;
+using TextBox = System.Windows.Controls.TextBox;
 using Visibility = System.Windows.Visibility;
+using Notification.Wpf;
 
 namespace NewTaskPreparation
 {
@@ -23,6 +30,8 @@ namespace NewTaskPreparation
     /// </summary>
     public partial class MainWindow : Window
     {
+        //private readonly NotificationManager _notificationManager;
+
         #region Properties
 
         #region Jira
@@ -44,14 +53,16 @@ namespace NewTaskPreparation
 
         private DateTime SelectedDate => GetSelectedDate();
 
+        private NotificationManager NotificationManager => new NotificationManager();
+
         #endregion Properties
 
-        #region Constructors
+    #region Constructors
 
-        /// <summary>
-        /// Запуск утилиты
-        /// </summary>
-        public MainWindow()
+    /// <summary>
+    /// Запуск утилиты
+    /// </summary>
+    public MainWindow()
         {
             InitializeComponent();
             TaskInfos.Load();
@@ -236,6 +247,7 @@ namespace NewTaskPreparation
         {
             foreach (var task in taskInfos)
             {
+
                 DateTime lastStartTime = task.TaskStarts.LastOrDefault();
                 TimeSpan activeTimeSpan = DateTime.Now - lastStartTime;
                 int notificationCount = (int)Math.Round(activeTimeSpan.TotalMinutes) / interval;
@@ -243,10 +255,13 @@ namespace NewTaskPreparation
                 {
                     string notificationText =
                         $"Задача \"{task.TaskName}\" в работе уже {Math.Round(activeTimeSpan.TotalMinutes)} минут";
-                    ToastContentBuilder toast =
-                        new ToastContentBuilder()
-                            .AddText(notificationText);
-                    toast.Show();
+                    var content = new NotificationContent
+                    {
+                        Title = "NewTaskPreparation", 
+                        Message = notificationText, 
+                        Type = NotificationType.Information
+                    };
+                    NotificationManager.Show(content);
                     task.AddNotification();
                 }
             }

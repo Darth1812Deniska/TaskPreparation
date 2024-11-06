@@ -14,6 +14,7 @@ using Dapplo.Jira.Query;
 using Dapplo.Jira.Entities;
 using System.Diagnostics;
 using System.Windows.Forms;
+using NewTaskPreparation.Properties;
 using Application = System.Windows.Application;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
@@ -595,7 +596,19 @@ namespace NewTaskPreparation
             if (string.IsNullOrEmpty(TbTaskLink.Text))
                 return;
             string jiraLink = TbTaskLink.Text.Trim();
-            Process.Start(jiraLink);
+            try
+            {
+                var psi = new ProcessStartInfo()
+                {
+                    FileName = jiraLink,
+                    UseShellExecute = true
+                };
+                Process.Start(psi);
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void TbNote_TextChanged(object sender, TextChangedEventArgs e)
@@ -616,6 +629,7 @@ namespace NewTaskPreparation
             UserSettings.SaveWorkingDayTimeStarts();
             UserSettings.SaveUnfinishedTasks();
             EverydayTaskInfoTemplates.Save();
+            Properties.Settings.Default.Save();
         }
         #endregion
     }

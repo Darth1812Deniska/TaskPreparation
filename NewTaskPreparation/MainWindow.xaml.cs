@@ -117,18 +117,6 @@ namespace NewTaskPreparation
         }
 
         #endregion
-
-        #region Destructors
-
-        ~MainWindow()
-        {
-            TaskInfos.Save();
-            UserSettings.SaveWorkingDayTimeStarts();
-            UserSettings.SaveUnfinishedTasks();
-            EverydayTaskInfoTemplates.Save();
-        }
-
-        #endregion
         
         #region private methods
 
@@ -620,6 +608,15 @@ namespace NewTaskPreparation
             }
         }
 
+        
+
+        private void MainWindow_OnClosed(object sender, EventArgs e)
+        {
+            TaskInfos.Save();
+            UserSettings.SaveWorkingDayTimeStarts();
+            UserSettings.SaveUnfinishedTasks();
+            EverydayTaskInfoTemplates.Save();
+        }
         #endregion
     }
 }

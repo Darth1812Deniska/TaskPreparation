@@ -47,9 +47,11 @@ namespace NewTaskPreparation
             List<TaskInfo> tasksInfo = new List<TaskInfo>();
             
             XmlSerializer serializer = new XmlSerializer(typeof(List<TaskInfo>));
-            if (File.Exists(UnfinishedTasksFileName))
+            string curDirectory = Directory.GetCurrentDirectory();
+            string filePath = Path.Combine(curDirectory, UnfinishedTasksFileName);
+            if (File.Exists(filePath))
             {
-                using (FileStream fs = new FileStream(UnfinishedTasksFileName, FileMode.OpenOrCreate))
+                using (FileStream fs = new FileStream(filePath, FileMode.OpenOrCreate))
                 {
                     tasksInfo = (List<TaskInfo>)serializer.Deserialize(fs);
                 }
@@ -61,7 +63,9 @@ namespace NewTaskPreparation
         public static void SaveUnfinishedTasks()
         {
             XmlSerializer serializer = new XmlSerializer(_unfinishedTasks.GetType());
-            using (FileStream fs = new FileStream(UnfinishedTasksFileName, FileMode.Create))
+            string curDirectory = Directory.GetCurrentDirectory();
+            string filePath = Path.Combine(curDirectory, UnfinishedTasksFileName);
+            using (FileStream fs = new FileStream(filePath, FileMode.Create))
             {
                 serializer.Serialize(fs, _unfinishedTasks);
             }

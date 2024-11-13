@@ -66,6 +66,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        if (!UserSettings.CheckUserSettingsDirectory())
+        {
+            UserSettings.InitUserSettingsDirectory();
+        }
+        
+        TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
         UserSettings.LoadWorkingDayTimeStarts();
         EverydayTaskInfoTemplates.Load();

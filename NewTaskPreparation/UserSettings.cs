@@ -4,118 +4,185 @@ using System.IO;
 using System.Linq;
 using System.Xml.Serialization;
 
-namespace NewTaskPreparation
+namespace NewTaskPreparation;
+
+public static class UserSettings
 {
-    
+    #region Константы
 
-    public static class UserSettings
+    private const string WorkingDayTimeStartsFileName = "workingDayTimeStarts.xml";
+    private const string UnfinishedTasksFileName = "UnfinishedTasks.xml";
+    private const string UserSettingsDirectoryName = ".TaskPreparations";
+
+    #endregion
+
+    #region Поля
+
+    private static List<DateTime>? _workingDayTimeStarts;
+    private static List<TaskInfo>? _unfinishedTasks = new List<TaskInfo>();
+    private static bool _settingsDirectoryInitizialized = false;
+
+    #endregion
+
+    #region Свойства
+
+    public static DateTime WorkingDayTimeStart => GetWorkingDayTimeStart();
+
+    public static List<TaskInfo>? UnfinishedTasks
     {
-        #region Константы
+        get => _unfinishedTasks;
+        set => _unfinishedTasks = value;
+    }
 
-        private const string WorkingDayTimeStartsFileName = "workingDayTimeStarts.xml";
+    public static DateTime WorkingDayTimeEnd => GetWorkingDayTimeEnd();
+    public static List<DateTime>? WorkingDayTimeStarts => _workingDayTimeStarts;
+    private static string UserSettingsDirectoryFullPath => GetUserSettingsDirectoryFullPath();
+    private static string UnfinishedTasksFileFullPath => GetUnfinishedTasksFileFullPath();
+    private static string WorkingDayTimeStartsFileFullPath => GetWorkingDayTimeStartsFileFullPath();
 
-        private const string UnfinishedTasksFileName = "UnfinishedTasks.xml";
+    #endregion
 
-        #endregion
+    #region Незавершенные задачи
 
-        #region Поля
-
-        private static List<DateTime> _workingDayTimeStarts;
-        private static List<TaskInfo> _unfinishedTasks = new List<TaskInfo>();
-
-        #endregion
-
-        #region Свойства
-
-        public static DateTime WorkingDayTimeStart => GetWorkingDayTimeStart();
-
-        public static List<TaskInfo> UnfinishedTasks
+    public static void LoadUnfinishedTasks()
+    {
+        List<TaskInfo>? tasksInfo = new List<TaskInfo>();
+        var loadingPath = _settingsDirectoryInitizialized
+            ? UnfinishedTasksFileFullPath
+            : UnfinishedTasksFileName;
+        XmlSerializer serializer = new XmlSerializer(typeof(List<TaskInfo>));
+        if (File.Exists(loadingPath))
         {
-            get => _unfinishedTasks;
-            set => _unfinishedTasks = value;
+            using FileStream fs = new FileStream(loadingPath, FileMode.OpenOrCreate);
+            tasksInfo = (List<TaskInfo>)serializer.Deserialize(fs)!;
         }
 
-        public static DateTime WorkingDayTimeEnd => GetWorkingDayTimeEnd();
-        public static List<DateTime> WorkingDayTimeStarts => _workingDayTimeStarts;
+        _unfinishedTasks = tasksInfo;
+    }
 
-        #endregion
+    public static void SaveUnfinishedTasks()
+    {
+        var savingPath = _settingsDirectoryInitizialized
+            ? UnfinishedTasksFileFullPath
+            : UnfinishedTasksFileName;
+        XmlSerializer serializer =
+            new XmlSerializer(_unfinishedTasks?.GetType()
+                              ?? throw new InvalidOperationException());
 
-        #region Незавершенные задачи
+        using FileStream fs = new FileStream(savingPath, FileMode.Create);
+        serializer.Serialize(fs, _unfinishedTasks);
+    }
 
-        public static void LoadUnfinishedTasks()
+    #endregion
+
+    #region приватные методы
+
+    private static DateTime GetWorkingDayTimeStart()
+    {
+        if (WorkingDayTimeStarts != null)
         {
-            List<TaskInfo> tasksInfo = new List<TaskInfo>();
-            
-            XmlSerializer serializer = new XmlSerializer(typeof(List<TaskInfo>));
-            string curDirectory = Directory.GetCurrentDirectory();
-            string filePath = Path.Combine(curDirectory, UnfinishedTasksFileName);
-            if (File.Exists(filePath))
-            {
-                using (FileStream fs = new FileStream(filePath, FileMode.OpenOrCreate))
-                {
-                    tasksInfo = (List<TaskInfo>)serializer.Deserialize(fs);
-                }
-            }
-
-            _unfinishedTasks = tasksInfo;
-        }
-
-        public static void SaveUnfinishedTasks()
-        {
-            XmlSerializer serializer = new XmlSerializer(_unfinishedTasks.GetType());
-            string curDirectory = Directory.GetCurrentDirectory();
-            string filePath = Path.Combine(curDirectory, UnfinishedTasksFileName);
-            using (FileStream fs = new FileStream(filePath, FileMode.Create))
-            {
-                serializer.Serialize(fs, _unfinishedTasks);
-            }
-        }
-
-        #endregion
-
-        private static DateTime GetWorkingDayTimeStart()
-        {
-            DateTime lastDateTime = WorkingDayTimeStarts.OrderBy(x => x).Last();
+            DateTime lastDateTime = WorkingDayTimeStarts.MaxBy(x => x);
 
             if (lastDateTime.Date == DateTime.Today)
             {
                 return lastDateTime;
             }
-
-            DateTime result = DateTime.Today;
-            result.AddHours(8);
-            result.AddMinutes(30);
-            return result;
         }
 
-        private static DateTime GetWorkingDayTimeEnd()
+        DateTime result = DateTime.Today;
+        return result.AddHours(8).AddMinutes(30);
+    }
+
+    private static DateTime GetWorkingDayTimeEnd()
+    {
+        return WorkingDayTimeStart.AddHours(9);
+    }
+
+    private static string GetUserSettingsDirectoryFullPath()
+    {
+        string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return Path.Combine(appDataPath, UserSettingsDirectoryName);
+    }
+
+    private static string GetUnfinishedTasksFileFullPath()
+    {
+        return Path.Combine(UserSettingsDirectoryFullPath, UnfinishedTasksFileName);
+    }
+
+    private static string GetWorkingDayTimeStartsFileFullPath()
+    {
+        return Path.Combine(UserSettingsDirectoryFullPath, WorkingDayTimeStartsFileName);
+    }
+
+    #endregion
+
+    #region Статические методы
+
+    public static bool CheckUserSettingsDirectory()
+    {
+        _settingsDirectoryInitizialized = Directory.Exists(UserSettingsDirectoryFullPath);
+        return Directory.Exists(UserSettingsDirectoryFullPath);
+    }
+
+    public static void InitUserSettingsDirectory()
+    {
+        Directory.CreateDirectory(UserSettingsDirectoryFullPath);
+        string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (File.Exists(WorkingDayTimeStartsFileName))
         {
-            return WorkingDayTimeStart.AddHours(9);
+            File.Move(WorkingDayTimeStartsFileName, WorkingDayTimeStartsFileFullPath);
         }
 
-        public static void LoadWorkingDayTimeStarts()
+        if (File.Exists(UnfinishedTasksFileName))
         {
-            List<DateTime> starts = new List<DateTime>();
-            ;
-            XmlSerializer serializer = new XmlSerializer(typeof(List<DateTime>));
-            if (File.Exists(WorkingDayTimeStartsFileName))
+            File.Move(UnfinishedTasksFileName, UnfinishedTasksFileFullPath);
+        }
+
+        _settingsDirectoryInitizialized = true;
+    }
+
+    public static string GetUserSettingsDirectory()
+    {
+        if (_settingsDirectoryInitizialized)
+        {
+            return UserSettingsDirectoryFullPath;
+        }
+
+        return string.Empty;
+    }
+
+
+    public static void LoadWorkingDayTimeStarts()
+    {
+        List<DateTime> starts = new List<DateTime>();
+        
+        var loadingPath = _settingsDirectoryInitizialized
+            ? WorkingDayTimeStartsFileFullPath
+            : WorkingDayTimeStartsFileName;
+        
+        XmlSerializer serializer = new XmlSerializer(typeof(List<DateTime>));
+        if (File.Exists(loadingPath))
+        {
+            using (FileStream fs = new FileStream(loadingPath, FileMode.OpenOrCreate))
             {
-                using (FileStream fs = new FileStream(WorkingDayTimeStartsFileName, FileMode.OpenOrCreate))
-                {
-                    starts = (List<DateTime>)serializer.Deserialize(fs);
-                }
+                starts = (List<DateTime>)serializer.Deserialize(fs);
             }
-
-            _workingDayTimeStarts = starts;
         }
 
-        public static void SaveWorkingDayTimeStarts()
+        _workingDayTimeStarts = starts;
+    }
+
+    public static void SaveWorkingDayTimeStarts()
+    {
+        var savingPath = _settingsDirectoryInitizialized
+            ? WorkingDayTimeStartsFileFullPath
+            : WorkingDayTimeStartsFileName;
+        XmlSerializer serializer = new XmlSerializer(_workingDayTimeStarts.GetType());
+        using (FileStream fs = new FileStream(savingPath, FileMode.Create))
         {
-            XmlSerializer serializer = new XmlSerializer(_workingDayTimeStarts.GetType());
-            using (FileStream fs = new FileStream(WorkingDayTimeStartsFileName, FileMode.Create))
-            {
-                serializer.Serialize(fs, _workingDayTimeStarts);
-            }
+            serializer.Serialize(fs, _workingDayTimeStarts);
         }
     }
+
+    #endregion
 }

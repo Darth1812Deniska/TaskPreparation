@@ -5,7 +5,7 @@ VisualStudioVersion = 17.1.32210.238
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewTaskPreparation", "NewTaskPreparation\NewTaskPreparation.csproj", "{5EB2457C-D977-43BD-A0C0-9AAF2C2D9897}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskPreparationsAvalonia", "..\TaskPreparationsAvalonia\TaskPreparationsAvalonia\TaskPreparationsAvalonia.csproj", "{53F8CA87-F2E9-4EDA-9791-5A9FAA49EF94}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskPreparationsAvalonia", "TaskPreparationsAvalonia\TaskPreparationsAvalonia.csproj", "{53F8CA87-F2E9-4EDA-9791-5A9FAA49EF94}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskPreparationCommonClasses", "TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj", "{5B39FD4F-6DB0-4FA3-9E94-9AFD571C41E7}"
 EndProject

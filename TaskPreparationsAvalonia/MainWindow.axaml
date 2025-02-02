@@ -1,0 +1,162 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="TaskPreparationsAvalonia.MainWindow"
+        Title="Органайзер новых задач"
+        WindowStartupLocation="CenterScreen"
+        FontSize="12"
+        Loaded="Control_OnLoaded"
+        Closing="wndMain_Closing"
+        Closed="MainWindow_OnClosed">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <DockPanel Grid.Row="0">
+            <Menu IsVisible="False" DockPanel.Dock="Top" Margin="0" Padding="0">
+                <MenuItem Header="тестовая кнопка" IsVisible="False" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
+            </Menu>
+        </DockPanel>
+        <Separator IsVisible="False" Grid.Row="1"></Separator>
+        <Grid Grid.Row="2" ColumnDefinitions="650,25*,25*">
+            <Grid Grid.Row="0" Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Label Grid.Column="0" Grid.Row="0" Content="Номер" />
+                <Label Grid.Column="0" Grid.Row="1" Content="Название" />
+                <Label Grid.Column="0" Grid.Row="2" Content="Название проекта" />
+                <Label Grid.Column="0" Grid.Row="3" Content="Ссылка в Jira" />
+                <Label Grid.Column="0" Grid.Row="4" Content="Название папки" />
+                <Label Grid.Column="0" Grid.Row="5" Content="Полное название задачи" />
+                <Label Grid.Column="0" Grid.Row="6" Content="Общее затраченное время" />
+                <Label Grid.Column="0" Grid.Row="7" Content="Затраченное время за день" />
+                <Label Grid.Column="0" Grid.Row="9" Content="Заметки" />
+
+                <TextBox x:Name="TbTaskNumber" Grid.Row="0" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbTaskName" Grid.Row="1" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbProjectName" Grid.Row="2" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbTaskLink" Grid.Row="3" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbTaskFolder" Grid.Row="4" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbFullTaskName" Grid.Row="5" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbFullTaskDuration" Grid.Row="6" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbTodayTaskDuration" Grid.Row="7" Grid.Column="1" Margin="2" Width="300" />
+                <TextBox x:Name="TbNote" Grid.Row="9" Grid.Column="1" Margin="2" Height="120"
+                         TextChanged="TbNote_TextChanged" />
+
+                <Button x:Name="BtnFindIssue" Width="30" Height="30" Grid.Column="2" Grid.Row="0"
+                        HorizontalAlignment="Left"
+                        Margin="5,0,0,0" Padding="2"
+                        Click="btnFindIssue_Click">
+                    <Image Source="assets/pics/search.png" />
+                </Button>
+
+                <Button x:Name="BtnOpenJiraTask" Width="30" Height="30" Grid.Column="2" Grid.Row="3"
+                        HorizontalAlignment="Left"
+                        Margin="5,0,0,0" Padding="2"
+                        Click="BtnOpenJiraTask_Click">
+                    <Image Source="assets/pics/internet.png" />
+                </Button>
+
+                <Grid Grid.Column="2" Grid.Row="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="BtnCopyTaskFolder" Grid.Column="0"
+                            Click="btnCopyTaskFolder_Click" Width="30" Height="30"
+                            HorizontalAlignment="Left"
+                            Margin="5,0,0,0" Padding="2">
+                        <Image Source="assets/pics/copy.png" />
+                    </Button>
+                    <Button x:Name="BtnOpenTaskFolder" Grid.Column="1" Width="30" Height="30"
+                            Margin="5,0,0,0" Padding="2"
+                            HorizontalAlignment="Left"
+                            Click="btnOpenTaskFolder_Click">
+                        <Image Source="assets/pics/folder.png" />
+                    </Button>
+                </Grid>
+
+                <Button x:Name="BtnCopyFullTaskName" Grid.Column="2" Grid.Row="5" Click="btnCopyFullTaskName_Click"
+                        Width="30" Height="30" HorizontalAlignment="Left"
+                        Margin="5,0,0,0" Padding="2">
+                    <Image Source="assets/pics/copy.png" />
+                </Button>
+                <Button x:Name="BtnCreateTask" Grid.Column="2" Grid.Row="8" Content="Создать задачу"
+                        Margin="5" Padding="0"
+                        Click="btnCreateTask_Click"
+                        Height="30" Width="150"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center" />
+                <Button x:Name="BtnPauseTask" Grid.Column="2" Grid.Row="8" Content="Остановить задачу"
+                        Margin="5" Padding="0"
+                        Height="30" Width="150"
+                        IsVisible="False" Click="btnPauseTask_Click"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center" />
+                <Button x:Name="BtnContinueTask" Grid.Column="2" Grid.Row="8" Content="Продолжить задачу"
+                        Margin="5" Padding="0"
+                        Height="30" Width="150" IsVisible="False" Click="btnContinueTask_Click"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center" />
+
+            </Grid>
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+                <Button x:Name="BtnAddNewTask" Content="Добавление новой задачи" VerticalAlignment="Top" Grid.Row="0"
+                        Padding="5" Click="btnAddNewTask_Click" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" />
+                <TextBox x:Name="TbSearchBox" Grid.Row="1" TextChanged="tbSearchBox_TextChanged">
+
+                </TextBox>
+                <ListBox x:Name="LbTaskInfos" Grid.Row="2" MinHeight="500" MinWidth="250"
+                         SelectionChanged="lbTaskInfos_SelectionChanged">
+
+                </ListBox>
+            </Grid>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Label Grid.Row="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="5">Задачи ежедневные</Label>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel x:Name="SpEvrdButtons" />
+                </ScrollViewer>
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Name="TbNewEvrTask" Grid.Column="0" KeyDown="tbNewEvrTask_KeyDown" />
+                    <Button Name="BtnAddEvrTask" Grid.Column="1" Click="btnAddEvrTask_Click">+</Button>
+                </Grid>
+                <Grid Grid.Row="3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <DatePicker Grid.Column="0" Name="DpTasksDate"
+                                SelectedDateChanged="DpTasksDate_SelectedDateChanged" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1" Name="BtnSetTodayDate" Click="BtnSetTodayDate_Click">Сегодня</Button>
+                </Grid>
+                <Label Name="LblDateTasksText" Grid.Row="4" HorizontalContentAlignment="Center"
+                       VerticalContentAlignment="Center" Padding="5,5,5,0">
+                    Список задач за день
+                </Label>
+                <TextBox Name="TbTodayTasks" Grid.Row="5" MinWidth="250" TextWrapping="Wrap" />
+                <Button Name="BtnCopyTodayTasks" Grid.Row="6" Padding="5" Click="BtnCopyTodayTasks_Click"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                    Скопировать задчи за день
+                </Button>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

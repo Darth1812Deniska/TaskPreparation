@@ -3,68 +3,20 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 stages:
   - build
   - release
-  - post-release
 
 build:
   stage: build
   script:
     - 'dotnet build TaskPreparation.sln'
 
-win-x64-release:
+release:
   stage: release
   artifacts:
     paths:
       - ./win-x64/
-  script:
-    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-osx-x64-release:
-  stage: release
-  artifacts:
-    paths:
       - ./osx-x64/
-  script:
-    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-linux-x64-release:
-  stage: release
-  artifacts:
-    paths:
       - ./linux-x64/
   script:
+    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-create_release:
-  stage: post-release
-  image: alpine:latest
-  script:
-    - apk add --no-cache git curl jq
-    - LATEST_TAG=$(git describe --tags --abbrev=0)
-    - |
-      if [ -z "$LATEST_TAG" ]; then
-        echo "No previous tags found. Starting with v1.0.0"
-        NEW_TAG="v1.0.0"
-      else
-        MAJOR=$(echo $LATEST_TAG | cut -d. -f1 | tr -d 'v')
-        MINOR=$(echo $LATEST_TAG | cut -d. -f2)
-        PATCH=$(echo $LATEST_TAG | cut -d. -f3)
-        PATCH=$((PATCH + 1))
-        NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
-      fi
-    - 'echo "New tag: $NEW_TAG"'
-    - |
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
-        --data "tag_name=$NEW_TAG" \
-        --data "ref=$CI_COMMIT_SHA" \
-        --data "name=Release $NEW_TAG" \
-        --data "description=Auto-generated release for $NEW_TAG" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
-  needs:
-    - job: win-x64-release
-      artifacts: true
-    - job: osx-x64-release
-      artifacts: true
-    - job: linux-x64-release
-      artifacts: true

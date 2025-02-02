@@ -24,6 +24,7 @@ using MessageBox = System.Windows.MessageBox;
 using TextBox = System.Windows.Controls.TextBox;
 using Visibility = System.Windows.Visibility;
 using Notification.Wpf;
+using TaskPreparationCommonClasses;
 
 namespace NewTaskPreparation;
 

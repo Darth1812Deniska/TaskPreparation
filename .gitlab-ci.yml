@@ -7,9 +7,7 @@ stages:
 build:
   stage: build
   script:
-    - 'dotnet build TaskPreparationCommonClasses/TaskPreparationCommonClasses.csproj'
-    - 'dotnet build TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj'
-    - 'dotnet build NewTaskPreparation/NewTaskPreparation.csproj'
+    - 'dotnet build TaskPreparation.sln'
 
 win-x64-release:
   stage: release

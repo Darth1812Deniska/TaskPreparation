@@ -7,6 +7,7 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <ApplicationIcon>assets\pics\icon.ico</ApplicationIcon>
+		<EnableWindowsTargeting>true</EnableWindowsTargeting>
     </PropertyGroup>
 
     <ItemGroup>
@@ -42,6 +43,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\NewTaskPreparation\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj" />
+      <ProjectReference Include="..\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj" />
     </ItemGroup>
 </Project>

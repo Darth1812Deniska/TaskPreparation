@@ -87,4 +87,7 @@
     <PackageReference Include="System.ServiceModel.Security" Version="6.0.0" />
     <PackageReference Include="System.ServiceModel.Federation" Version="8.0.0" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj" />
+  </ItemGroup>
 </Project>

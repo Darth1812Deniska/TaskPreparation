@@ -62,6 +62,9 @@ create_release:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
   needs:
-    - win-x64-release
-    - osx-x64-release
-    - linux-x64-release
+    - job: win-x64-release
+      artifacts: true
+    - job: osx-x64-release
+      artifacts: true
+    - job: linux-x64-release
+      artifacts: true

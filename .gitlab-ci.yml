@@ -34,42 +34,6 @@ linux-x64-release:
   script:
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
-image: mcr.microsoft.com/dotnet/sdk:latest
-
-stages:
-  - build
-  - release
-  - create_release
-
-build:
-  stage: build
-  script:
-    - 'dotnet build TaskPreparation.sln'
-
-win-x64-release:
-  stage: release
-  artifacts:
-    paths:
-      - ./win-x64/
-  script:
-    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-osx-x64-release:
-  stage: release
-  artifacts:
-    paths:
-      - ./osx-x64/
-  script:
-    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-linux-x64-release:
-  stage: release
-  artifacts:
-    paths:
-      - ./linux-x64/
-  script:
-    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
 create_release:
   stage: create_release
   image: alpine:latest

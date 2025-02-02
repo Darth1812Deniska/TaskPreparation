@@ -39,8 +39,7 @@ create_release:
   image: alpine:latest
   script:
     - apk add --no-cache git curl jq
-    - |
-      LATEST_TAG=$(git describe --tags --abbrev=0)
+    - LATEST_TAG=$(git describe --tags --abbrev=0)
       if [ -z "$LATEST_TAG" ]; then
         echo "No previous tags found. Starting with v1.0.0"
         NEW_TAG="v1.0.0"
@@ -52,8 +51,7 @@ create_release:
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
     - echo "New tag: $NEW_TAG"
-    - |
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+    - curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
         --data "tag_name=$NEW_TAG" \
         --data "ref=$CI_COMMIT_SHA" \
         --data "name=Release $NEW_TAG" \

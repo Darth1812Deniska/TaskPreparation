@@ -13,6 +13,7 @@ using Dapplo.Jira;
 using Dapplo.Jira.Query;
 using Dapplo.Jira.Entities;
 using System.Diagnostics;
+using System.Media;
 using System.Windows.Forms;
 using NewTaskPreparation.Properties;
 using Application = System.Windows.Application;
@@ -70,7 +71,7 @@ public partial class MainWindow : Window
         {
             UserSettings.InitUserSettingsDirectory();
         }
-        
+
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
@@ -125,7 +126,7 @@ public partial class MainWindow : Window
     }
 
     #endregion
-        
+
     #region private methods
 
     private DateTime GetSelectedDate()
@@ -195,10 +196,9 @@ public partial class MainWindow : Window
         {
             return;
         }
-            
+
         TbTaskName.Text = resIssue.Fields.Summary;
         TbProjectName.Text = resIssue.Fields.Project.Name;
-            
     }
 
     private void UpdateTextFields(TaskInfo taskInfo)
@@ -226,7 +226,7 @@ public partial class MainWindow : Window
     private void SendNotification()
     {
         // Получить все начатые задачи
-        var activeTasks = 
+        var activeTasks =
             TaskInfos.Items.Where(item => item.TaskState == TaskState.Started).ToList();
         //Получить ежедневные задачи
         var evrdTasks = activeTasks.Where(item => string.IsNullOrEmpty(item.TaskNumber)).ToList();
@@ -235,15 +235,12 @@ public partial class MainWindow : Window
         // Проходимся по ежедневным задачам
         CalculateAndSendNotificationForTasks(evrdTasks, EvrdNotificationInterval);
         CalculateAndSendNotificationForTasks(businessTasks, TaskNotificationInterval);
-
-
     }
 
     private void CalculateAndSendNotificationForTasks(List<TaskInfo> taskInfos, int interval)
     {
         foreach (var task in taskInfos)
         {
-
             DateTime lastStartTime = task.TaskStarts.LastOrDefault();
             TimeSpan activeTimeSpan = DateTime.Now - lastStartTime;
             int notificationCount = (int)Math.Round(activeTimeSpan.TotalMinutes) / interval;
@@ -253,10 +250,14 @@ public partial class MainWindow : Window
                     $"Задача \"{task.TaskName}\" в работе уже {Math.Round(activeTimeSpan.TotalMinutes)} минут";
                 var content = new NotificationContent
                 {
-                    Title = "NewTaskPreparation", 
-                    Message = notificationText, 
-                    Type = NotificationType.Information
+                    Title = "NewTaskPreparation",
+                    Message = notificationText,
+                    Type = NotificationType.None
                 };
+#if WINDOWS
+                SystemSounds.Beep.Play();
+#endif
+
                 NotificationManager.Show(content);
                 task.AddNotification();
             }
@@ -628,7 +629,6 @@ public partial class MainWindow : Window
         }
     }
 
-        
 
     private void MainWindow_OnClosed(object sender, EventArgs e)
     {
@@ -638,5 +638,6 @@ public partial class MainWindow : Window
         EverydayTaskInfoTemplates.Save();
         Properties.Settings.Default.Save();
     }
+
     #endregion
 }

@@ -3,7 +3,7 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 stages:
   - build
   - release
-  - create_release
+  - post-release
 
 build:
   stage: build
@@ -35,11 +35,12 @@ linux-x64-release:
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
 create_release:
-  stage: create_release
+  stage: post-release
   image: alpine:latest
   script:
     - apk add --no-cache git curl jq
     - LATEST_TAG=$(git describe --tags --abbrev=0)
+    - |
       if [ -z "$LATEST_TAG" ]; then
         echo "No previous tags found. Starting with v1.0.0"
         NEW_TAG="v1.0.0"
@@ -50,13 +51,14 @@ create_release:
         PATCH=$((PATCH + 1))
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
-    - 'echo "New tag: $NEW_TAG"'
-    - 'curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+    - echo "New tag: $NEW_TAG"
+    - |
+      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
         --data "tag_name=$NEW_TAG" \
         --data "ref=$CI_COMMIT_SHA" \
         --data "name=Release $NEW_TAG" \
         --data "description=Auto-generated release for $NEW_TAG" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"'
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
   needs:

@@ -24,8 +24,6 @@ build-and-release:
     # Сборка и публикация для Linux
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
-    # Устанавливаем необходимые инструменты для создания релиза
-    - apk add --no-cache git curl jq
     # Получаем последний тег
     - LATEST_TAG=$(git describe --tags --abbrev=0)
     - |

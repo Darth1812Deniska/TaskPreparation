@@ -2,8 +2,8 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 
 stages:
   - build
+  - publish
   - release
-  - deploy
 
 build:
   stage: build
@@ -11,7 +11,7 @@ build:
     - 'dotnet build TaskPreparation.sln'
 
 build-and-publish:
-  stage: release
+  stage: publish
   artifacts:
     paths:
       - ./win-x64/
@@ -26,7 +26,7 @@ build-and-publish:
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
 create_release:
-  stage: deploy
+  stage: release
   image: alpine:latest
   script:
     # Устанавливаем необходимые инструменты

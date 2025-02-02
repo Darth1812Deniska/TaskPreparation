@@ -3,7 +3,6 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 stages:
   - build
   - release
-  - release_job
 
 build:
   stage: build
@@ -33,14 +32,3 @@ linux-x64-release:
       - ./linux-x64/
   script:
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-release_job:
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never                                  # Do not run this job in a tag pipeline
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  # Run this job when commits are pushed or merged to the default branch
-  script:
-    - echo "Create release"
-  release:
-    name: 'My awesome release'
-    tag_name: '$CI_COMMIT_TAG'

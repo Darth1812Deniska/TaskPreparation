@@ -43,18 +43,46 @@ namespace NewTaskPreparation
     {
         private const string EverydayTaskInfoTemplateName = "EverydayTaskInfoTemplates.xml";
         private static EverydayTaskInfoTemplateCollection _items;
+        private static string _userSettingsDirectoryPath;
 
         public static EverydayTaskInfoTemplateCollection Items => _items;
-        public static void Load()
+        private static string UserSettingsDirectoryPath => _userSettingsDirectoryPath;
+        private static string EverydayTaskInfoTemplateFullPath => GetEverydayTaskInfoTemplateFullPath();
+        
+        public static void SetUserSettingsDirectoryPath(string path)
         {
-            EverydayTaskInfoTemplateCollection orderInfos = new EverydayTaskInfoTemplateCollection(); ;
-            XmlSerializer serializer = new XmlSerializer(typeof(EverydayTaskInfoTemplateCollection));
+            _userSettingsDirectoryPath = path;
+        }
+
+        private static bool CheckUserSettingsDirectory()
+        {
+            return !File.Exists(EverydayTaskInfoTemplateName) && File.Exists(EverydayTaskInfoTemplateFullPath);
+        }
+        
+        private static string GetEverydayTaskInfoTemplateFullPath()
+        {
+            return Path.Combine(UserSettingsDirectoryPath, EverydayTaskInfoTemplateName);
+        }
+
+        private static void MoveEverydayTaskInfoTemplates()
+        {
             if (File.Exists(EverydayTaskInfoTemplateName))
             {
-                using (FileStream fs = new FileStream(EverydayTaskInfoTemplateName, FileMode.OpenOrCreate))
-                {
-                    orderInfos = (EverydayTaskInfoTemplateCollection)serializer.Deserialize(fs);
-                }
+                File.Move(EverydayTaskInfoTemplateName, EverydayTaskInfoTemplateFullPath);
+            }
+        }
+        public static void Load()
+        {
+            if (!CheckUserSettingsDirectory())
+            {
+                MoveEverydayTaskInfoTemplates();
+            }
+            EverydayTaskInfoTemplateCollection orderInfos = new EverydayTaskInfoTemplateCollection(); ;
+            XmlSerializer serializer = new XmlSerializer(typeof(EverydayTaskInfoTemplateCollection));
+            if (File.Exists(EverydayTaskInfoTemplateFullPath))
+            {
+                using FileStream fs = new FileStream(EverydayTaskInfoTemplateFullPath, FileMode.OpenOrCreate);
+                orderInfos = (EverydayTaskInfoTemplateCollection)serializer.Deserialize(fs);
             }
             _items = orderInfos;
         }
@@ -62,10 +90,8 @@ namespace NewTaskPreparation
         public static void Save()
         {
             XmlSerializer serializer = new XmlSerializer(_items.GetType());
-            using (FileStream fs = new FileStream(EverydayTaskInfoTemplateName, FileMode.Create))
-            {
-                serializer.Serialize(fs, _items);
-            }
+            using FileStream fs = new FileStream(EverydayTaskInfoTemplateFullPath, FileMode.Create);
+            serializer.Serialize(fs, _items);
         }
     }
 }

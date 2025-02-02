@@ -8,9 +8,9 @@ namespace NewTaskPreparation
     /// </summary>
     public partial class SetWorkStartTimeWindow : Window
     {
-        private DateTime selectedDateTime;
+        private DateTime _selectedDateTime;
 
-        public DateTime SelectedDateTime => selectedDateTime; 
+        public DateTime SelectedDateTime => _selectedDateTime; 
         public SetWorkStartTimeWindow()
         {
             InitializeComponent();
@@ -20,14 +20,14 @@ namespace NewTaskPreparation
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
-            selectedDateTime = DtupDateSelect.Value.Value;
+            _selectedDateTime = DtupDateSelect.Value.Value;
             
             Close();
         }
 
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
-            selectedDateTime = DateTime.Today.AddHours(8).AddMinutes(30);
+            _selectedDateTime = DateTime.Today.AddHours(8).AddMinutes(30);
             Close();
         }
     }

@@ -3,13 +3,14 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 stages:
   - build
   - release
+  - create_release
 
 build:
   stage: build
   script:
     - 'dotnet build TaskPreparation.sln'
 
-release:
+build-and-publish:
   stage: release
   artifacts:
     paths:
@@ -17,28 +18,35 @@ release:
       - ./osx-x64/
       - ./linux-x64/
   script:
+    # Сборка и публикация для Windows
     - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сборка и публикация для macOS
     - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сборка и публикация для Linux
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
 create_release:
-  stage: release
+  stage: create_release
   image: alpine:latest
   script:
+    # Устанавливаем необходимые инструменты
     - apk add --no-cache git curl jq
+    # Получаем последний тег
     - LATEST_TAG=$(git describe --tags --abbrev=0)
     - |
       if [ -z "$LATEST_TAG" ]; then
         echo "No previous tags found. Starting with v1.0.0"
         NEW_TAG="v1.0.0"
       else
+        # Увеличиваем версию (предполагаем семантическое версионирование)
         MAJOR=$(echo $LATEST_TAG | cut -d. -f1 | tr -d 'v')
         MINOR=$(echo $LATEST_TAG | cut -d. -f2)
         PATCH=$(echo $LATEST_TAG | cut -d. -f3)
         PATCH=$((PATCH + 1))
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
-    - 'echo "New tag: $NEW_TAG"'
+    - echo "New tag: $NEW_TAG"
+    # Создаем новый релиз в GitLab
     - |
       curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
         --data "tag_name=$NEW_TAG" \
@@ -46,8 +54,28 @@ create_release:
         --data "name=Release $NEW_TAG" \
         --data "description=Auto-generated release for $NEW_TAG" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
+    # Прикрепляем артефакты к релизу
+    - |
+      RELEASE_ID=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG" | jq -r '.id')
+      if [ -z "$RELEASE_ID" ]; then
+        echo "Failed to get release ID for tag $NEW_TAG"
+        exit 1
+      fi
+      # Прикрепляем артефакты для Windows
+      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+        --form "file=@./win-x64/TaskPreparationsAvalonia.exe" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      # Прикрепляем артефакты для macOS
+      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+        --form "file=@./osx-x64/TaskPreparationsAvalonia" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      # Прикрепляем артефакты для Linux
+      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+        --form "file=@./linux-x64/TaskPreparationsAvalonia" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
   needs:
-    - job: release
+    - job: build-and-publish
       artifacts: true

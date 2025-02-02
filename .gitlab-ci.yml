@@ -2,7 +2,6 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 
 stages:
   - build
-  - publish
   - release
 
 build:
@@ -10,8 +9,8 @@ build:
   script:
     - 'dotnet build TaskPreparation.sln'
 
-build-and-publish:
-  stage: publish
+build-and-release:
+  stage: release
   artifacts:
     paths:
       - ./win-x64/
@@ -25,11 +24,7 @@ build-and-publish:
     # Сборка и публикация для Linux
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
-create_release:
-  stage: release
-  image: alpine:latest
-  script:
-    # Устанавливаем необходимые инструменты
+    # Устанавливаем необходимые инструменты для создания релиза
     - apk add --no-cache git curl jq
     # Получаем последний тег
     - LATEST_TAG=$(git describe --tags --abbrev=0)
@@ -45,7 +40,7 @@ create_release:
         PATCH=$((PATCH + 1))
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
-    - 'echo "New tag: $NEW_TAG"'
+    - echo "New tag: $NEW_TAG"
     # Создаем новый релиз в GitLab
     - |
       curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \

@@ -7,7 +7,8 @@ stages:
 build:
   stage: build
   script:
-    - 'dotnet build TaskPreparation.sln'
+    - echo "The job's stage is '$CI_JOB_STAGE'"
+    - dotnet build TaskPreparation.sln
 
 build-and-release:
   stage: release
@@ -41,21 +42,21 @@ build-and-release:
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
     - |
-      echo 'New tag: $NEW_TAG'
+      echo "New tag: '$NEW_TAG'"
     # Создаем новый релиз в GitLab
     - |
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
-        --data "tag_name=$NEW_TAG" \
-        --data "ref=$CI_COMMIT_SHA" \
-        --data "name=Release $NEW_TAG" \
-        --data "description=Auto-generated release for $NEW_TAG" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
+      curl --request POST --header "PRIVATE-TOKEN: '$CI_JOB_TOKEN'" \
+        --data "tag_name='$NEW_TAG'" \
+        --data "ref='$CI_COMMIT_SHA'" \
+        --data "name=Release '$NEW_TAG'" \
+        --data "description=Auto-generated release for '$NEW_TAG'" \
+        "'$CI_API_V4_URL'/projects/'$CI_PROJECT_ID'/releases"
     # Прикрепляем артефакты к релизу
     - |
-      RELEASE_ID=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG" | jq -r '.id')
-      if [ -z "$RELEASE_ID" ]; then
-        echo 'Failed to get release ID for tag $NEW_TAG'
+      RELEASE_ID=$(curl --header "PRIVATE-TOKEN: '$CI_JOB_TOKEN'" \
+        "'$CI_API_V4_URL'/projects/'$CI_PROJECT_ID'/releases/'$NEW_TAG'" | jq -r '.id')
+      if [ -z "'$RELEASE_ID'" ]; then
+        echo "Failed to get release ID for tag '$NEW_TAG'"
         exit 1
       fi
       # Прикрепляем артефакты для Windows

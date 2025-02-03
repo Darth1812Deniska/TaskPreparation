@@ -26,9 +26,9 @@ build-and-release:
 
     # Устанавливаем необходимые инструменты для создания релиза
     - apt-get update && apt-get install -y git curl jq
-    # Получаем последний тег
-    - LATEST_TAG=$(git describe --tags --abbrev=0)
+    # Получаем последний тег (если тегов нет, начинаем с v1.0.0)
     - |
+      LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
       if [ -z "$LATEST_TAG" ]; then
         echo 'No previous tags found. Starting with v1.0.0'
         NEW_TAG="v1.0.0"
@@ -40,7 +40,7 @@ build-and-release:
         PATCH=$((PATCH + 1))
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
-    - 'echo New tag: $NEW_TAG'
+    - 'echo New tag: $NEW_TAG'  # Вариант 2: Без раскрытия переменной
     # Создаем новый релиз в GitLab
     - |
       curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \

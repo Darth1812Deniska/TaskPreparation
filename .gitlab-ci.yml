@@ -74,7 +74,7 @@ build-and-release:
       curl --request POST \
         --header "PRIVATE-TOKEN: $project_token" \
         --data name="Download" \
-        --data url="https://gitlab.com/DavydovDP/newtaskpreparation/-/jobs/CI_JOB_ID/artifacts/download" \
+        --data url="https://gitlab.com/DavydovDP/newtaskpreparation/-/jobs/$CI_JOB_ID/artifacts/download" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'

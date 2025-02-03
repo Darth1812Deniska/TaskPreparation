@@ -41,7 +41,7 @@ build-and-release:
         NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
       fi
     - |
-      echo "New tag: $NEW_TAG"  
+      echo 'New tag: $NEW_TAG'
     # Создаем новый релиз в GitLab
     - |
       curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \

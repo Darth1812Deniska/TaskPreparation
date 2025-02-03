@@ -45,7 +45,7 @@ build-and-release:
     # Создаем новый релиз в GitLab
     - |
       echo "Creating release $NEW_TAG for project $CI_PROJECT_ID"
-      RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
         --data "tag_name=$NEW_TAG" \
         --data "ref=$CI_COMMIT_SHA" \
         --data "name=Release $NEW_TAG" \
@@ -65,22 +65,22 @@ build-and-release:
       fi
     # Прикрепляем артефакты к релизу
     - |
-      RELEASE_ID=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      RELEASE_ID=$(curl --header "PRIVATE-TOKEN: $project_token" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG" | jq -r '.id')
       if [ -z "$RELEASE_ID" ]; then
         echo 'Failed to get release ID for tag $NEW_TAG'
         exit 1
       fi
       # Прикрепляем артефакты для Windows
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
         --form "file=@./win-x64/TaskPreparationsAvalonia.exe" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
       # Прикрепляем артефакты для macOS
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
         --form "file=@./osx-x64/TaskPreparationsAvalonia" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
       # Прикрепляем артефакты для Linux
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
         --form "file=@./linux-x64/TaskPreparationsAvalonia" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
   rules:

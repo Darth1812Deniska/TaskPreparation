@@ -89,8 +89,3 @@ release:
         --form "name=TaskPreparationsAvalonia-Linux" \
         --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/linux-x64/TaskPreparationsAvalonia" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
-  needs:
-    - job: publish
-      artifacts: true

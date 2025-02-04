@@ -82,6 +82,7 @@ release:
       echo "Publish job ID: $PUBLISH_JOB_ID"
       # Прикрепляем артефакты для Windows
     - |
+        echo 'curl --request POST --header "PRIVATE-TOKEN: $project_token" --data "name=TaskPreparationsAvalonia-Windows" --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"'
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-Windows" \
           --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/" \

@@ -83,8 +83,8 @@ release:
       # Прикрепляем артефакты для Windows
       - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
-          --form "name=TaskPreparationsAvalonia-Windows" \
-          --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/TaskPreparationsAvalonia.exe" \
+          --data "name=TaskPreparationsAvalonia-Windows" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links" -w "\nHTTP_STATUS:%{http_code}")
         HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
         BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
@@ -98,8 +98,8 @@ release:
       # Прикрепляем артефакты для macOS
       - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
-          --form "name=TaskPreparationsAvalonia-macOS" \
-          --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/osx-x64/TaskPreparationsAvalonia" \
+          --data "name=TaskPreparationsAvalonia-macOS" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/osx-x64/" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links" -w "\nHTTP_STATUS:%{http_code}")
         HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
         BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
@@ -113,8 +113,8 @@ release:
       # Прикрепляем артефакты для Linux
       - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
-          --form "name=TaskPreparationsAvalonia-Linux" \
-          --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/linux-x64/TaskPreparationsAvalonia" \
+          --data "name=TaskPreparationsAvalonia-Linux" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/linux-x64/" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links" -w "\nHTTP_STATUS:%{http_code}")
         HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
         BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')

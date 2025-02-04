@@ -81,7 +81,7 @@ release:
       PUBLISH_JOB_ID=$(cat publish_job_id.txt)
       echo "Publish job ID: $PUBLISH_JOB_ID"
       # Прикрепляем артефакты для Windows
-      - |
+    - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-Windows" \
           --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/" \
@@ -96,7 +96,7 @@ release:
           echo "Windows artifact attached successfully!"
         fi
       # Прикрепляем артефакты для macOS
-      - |
+    - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-macOS" \
           --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/osx-x64/" \
@@ -111,7 +111,7 @@ release:
           echo "macOS artifact attached successfully!"
         fi
       # Прикрепляем артефакты для Linux
-      - |
+    - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-Linux" \
           --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/linux-x64/" \

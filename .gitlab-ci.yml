@@ -12,11 +12,6 @@ build:
 
 publish:
   stage: publish
-  artifacts:
-    paths:
-      - ./win-x64/
-      - ./osx-x64/
-      - ./linux-x64/
   script:
     # Сборка и публикация для Windows
     - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
@@ -24,6 +19,14 @@ publish:
     - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
     # Сборка и публикация для Linux
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сохраняем идентификатор задачи в файл
+    - echo "$CI_JOB_ID" > publish_job_id.txt
+  artifacts:
+    paths:
+      - ./win-x64/
+      - ./osx-x64/
+      - ./linux-x64/
+      - publish_job_id.txt
 
 release:
   stage: release
@@ -74,18 +77,51 @@ release:
         echo 'Failed to get release ID for tag $NEW_TAG'
         exit 1
       fi
+      # Получаем идентификатор задачи publish
+      PUBLISH_JOB_ID=$(cat publish_job_id.txt)
+      echo "Publish job ID: $PUBLISH_JOB_ID"
       # Прикрепляем артефакты для Windows
-      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
-        --form "name=TaskPreparationsAvalonia-Windows" \
-        --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/win-x64/TaskPreparationsAvalonia.exe" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      - |
+        RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+          --form "name=TaskPreparationsAvalonia-Windows" \
+          --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/TaskPreparationsAvalonia.exe" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links" -w "\nHTTP_STATUS:%{http_code}")
+        HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+        BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+        if [ "$HTTP_STATUS" != "201" ]; then
+          echo "Failed to attach Windows artifact. HTTP status: $HTTP_STATUS"
+          echo "Response: $BODY"
+          exit 1
+        else
+          echo "Windows artifact attached successfully!"
+        fi
       # Прикрепляем артефакты для macOS
-      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
-        --form "name=TaskPreparationsAvalonia-macOS" \
-        --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/osx-x64/TaskPreparationsAvalonia" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      - |
+        RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+          --form "name=TaskPreparationsAvalonia-macOS" \
+          --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/osx-x64/TaskPreparationsAvalonia" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links" -w "\nHTTP_STATUS:%{http_code}")
+        HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+        BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+        if [ "$HTTP_STATUS" != "201" ]; then
+          echo "Failed to attach macOS artifact. HTTP status: $HTTP_STATUS"
+          echo "Response: $BODY"
+          exit 1
+        else
+          echo "macOS artifact attached successfully!"
+        fi
       # Прикрепляем артефакты для Linux
-      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
-        --form "name=TaskPreparationsAvalonia-Linux" \
-        --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/linux-x64/TaskPreparationsAvalonia" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      - |
+        RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+          --form "name=TaskPreparationsAvalonia-Linux" \
+          --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/linux-x64/TaskPreparationsAvalonia" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links" -w "\nHTTP_STATUS:%{http_code}")
+        HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+        BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+        if [ "$HTTP_STATUS" != "201" ]; then
+          echo "Failed to attach Linux artifact. HTTP status: $HTTP_STATUS"
+          echo "Response: $BODY"
+          exit 1
+        else
+          echo "Linux artifact attached successfully!"
+        fi

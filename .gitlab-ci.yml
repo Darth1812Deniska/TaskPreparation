@@ -2,6 +2,7 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 
 stages:
   - build
+  - publish
   - release
 
 build:
@@ -9,8 +10,8 @@ build:
   script:
     - 'dotnet build TaskPreparation.sln'
 
-build-and-release:
-  stage: release
+publish:
+  stage: publish
   artifacts:
     paths:
       - ./win-x64/
@@ -24,6 +25,9 @@ build-and-release:
     # Сборка и публикация для Linux
     - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
 
+release:
+  stage: release
+  script:
     # Устанавливаем необходимые инструменты для создания релиза
     - apt-get update && apt-get install -y git curl jq
     # Получаем последний тег (если тегов нет, начинаем с v1.0.0)
@@ -70,11 +74,23 @@ build-and-release:
         echo 'Failed to get release ID for tag $NEW_TAG'
         exit 1
       fi
-      # Прикрепляем артефакты
-      curl --request POST \
-        --header "PRIVATE-TOKEN: $project_token" \
-        --data name="Download" \
-        --data url="https://gitlab.com/DavydovDP/newtaskpreparation/-/jobs/$CI_JOB_ID/artifacts/download" \
+      # Прикрепляем артефакты для Windows
+      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+        --form "name=TaskPreparationsAvalonia-Windows" \
+        --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/win-x64/TaskPreparationsAvalonia.exe" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      # Прикрепляем артефакты для macOS
+      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+        --form "name=TaskPreparationsAvalonia-macOS" \
+        --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/osx-x64/TaskPreparationsAvalonia" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
+      # Прикрепляем артефакты для Linux
+      curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+        --form "name=TaskPreparationsAvalonia-Linux" \
+        --form "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$CI_JOB_ID/artifacts/raw/linux-x64/TaskPreparationsAvalonia" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
+  needs:
+    - job: publish
+      artifacts: true

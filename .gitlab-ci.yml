@@ -10,23 +10,42 @@ build:
   script:
     - 'dotnet build TaskPreparation.sln'
 
-publish:
+publish-win:
   stage: publish
   script:
     # Сборка и публикация для Windows
     - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-    # Сборка и публикация для macOS
-    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-    # Сборка и публикация для Linux
-    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
     # Сохраняем идентификатор задачи в файл
-    - echo "$CI_JOB_ID" > publish_job_id.txt
+    - echo "$CI_JOB_ID" > publish_win_job_id.txt
   artifacts:
     paths:
       - ./win-x64/
+      - publish_win_job_id.txt
+
+
+publish-osx:
+  stage: publish
+  script:
+    # Сборка и публикация для macOS
+    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сохраняем идентификатор задачи в файл
+    - echo "$CI_JOB_ID" > publish_osx_job_id.txt
+  artifacts:
+    paths:
       - ./osx-x64/
+      - publish_osx_job_id.txt    
+      
+publish-linux:
+  stage: publish
+  script:
+    # Сборка и публикация для Linux
+    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сохраняем идентификатор задачи в файл
+    - echo "$CI_JOB_ID" > publish_linux_job_id.txt
+  artifacts:
+    paths:
       - ./linux-x64/
-      - publish_job_id.txt
+      - publish_linux_job_id.txt      
 
 release:
   stage: release
@@ -71,15 +90,19 @@ release:
       fi
     # Прикрепляем артефакты к релизу
     - |
-      # Получаем идентификатор задачи publish
-      PUBLISH_JOB_ID=$(cat publish_job_id.txt)
-      echo "Publish job ID: $PUBLISH_JOB_ID"
+      # Получаем идентификаторы задач publish
+      PUBLISH_WIN_JOB_ID=$(cat publish_win_job_id.txt)
+      echo "PUBLISH WIN JOB ID: $PUBLISH_WIN_JOB_ID"
+      PUBLISH_OSX_JOB_ID=$(cat publish_osx_job_id.txt)
+      echo "PUBLISH OSX JOB ID: $PUBLISH_OSX_JOB_ID"
+      PUBLISH_LINUX_JOB_ID=$(cat publish_linux_job_id.txt)
+      echo "PUBLISH LINUX JOB ID: $PUBLISH_LINUX_JOB_ID"
       # Прикрепляем артефакты для Windows
     - |
-        echo "curl --request POST --header \"PRIVATE-TOKEN: $project_token\" --data \"name=TaskPreparationsAvalonia-Windows\" --data \"url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/\" \"$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links\""
+        echo "curl --request POST --header \"PRIVATE-TOKEN: $project_token\" --data \"name=TaskPreparationsAvalonia-Windows\" --data \"url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_WIN_JOB_ID/artifacts/raw/win-x64/\" \"$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links\""
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-Windows" \
-          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/win-x64/" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_WIN_JOB_ID/artifacts/download?file_type=archive" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG/assets/links" -w "\nHTTP_STATUS:%{http_code}")
         HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
         BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
@@ -94,7 +117,7 @@ release:
     - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-macOS" \
-          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/osx-x64/" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_OSX_JOB_ID/artifacts/download?file_type=archive" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG/assets/links" -w "\nHTTP_STATUS:%{http_code}")
         HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
         BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
@@ -109,7 +132,7 @@ release:
     - |
         RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
           --data "name=TaskPreparationsAvalonia-Linux" \
-          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_JOB_ID/artifacts/raw/linux-x64/" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_LINUX_JOB_ID/artifacts/download?file_type=archive" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG/assets/links" -w "\nHTTP_STATUS:%{http_code}")
         HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
         BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')

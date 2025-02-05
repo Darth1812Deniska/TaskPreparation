@@ -2,69 +2,146 @@ image: mcr.microsoft.com/dotnet/sdk:latest
 
 stages:
   - build
+  - publish
   - release
-  - post-release
 
 build:
   stage: build
   script:
     - 'dotnet build TaskPreparation.sln'
 
-win-x64-release:
-  stage: release
+publish-win:
+  stage: publish
+  script:
+    # Сборка и публикация для Windows
+    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сохраняем идентификатор задачи в файл
+    - echo "$CI_JOB_ID" > publish_win_job_id.txt
   artifacts:
     paths:
       - ./win-x64/
-  script:
-    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+      - publish_win_job_id.txt
 
-osx-x64-release:
-  stage: release
+
+publish-osx:
+  stage: publish
+  script:
+    # Сборка и публикация для macOS
+    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сохраняем идентификатор задачи в файл
+    - echo "$CI_JOB_ID" > publish_osx_job_id.txt
   artifacts:
     paths:
       - ./osx-x64/
+      - publish_osx_job_id.txt    
+      
+publish-linux:
+  stage: publish
   script:
-    - dotnet publish -c Release -o ./osx-x64/ --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-
-linux-x64-release:
-  stage: release
+    # Сборка и публикация для Linux
+    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    # Сохраняем идентификатор задачи в файл
+    - echo "$CI_JOB_ID" > publish_linux_job_id.txt
   artifacts:
     paths:
       - ./linux-x64/
-  script:
-    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+      - publish_linux_job_id.txt      
 
-create_release:
-  stage: post-release
-  image: alpine:latest
+release:
+  stage: release
+  rules:
+    - if: "$CI_MERGE_REQUEST_IID"
   script:
-    - apk add --no-cache git curl jq
-    - LATEST_TAG=$(git describe --tags --abbrev=0)
+    # Устанавливаем необходимые инструменты для создания релиза
+    - apt-get update && apt-get install -y git curl jq
+    # Получаем последний тег (если тегов нет, начинаем с v1.0.0)
     - |
+      LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
       if [ -z "$LATEST_TAG" ]; then
-        echo "No previous tags found. Starting with v1.0.0"
-        NEW_TAG="v1.0.0"
+        echo 'No previous tags found. Starting with v1.0.0'
+        NEW_TAG="v0.0"
       else
+        # Увеличиваем версию (предполагаем семантическое версионирование)
         MAJOR=$(echo $LATEST_TAG | cut -d. -f1 | tr -d 'v')
-        MINOR=$(echo $LATEST_TAG | cut -d. -f2)
-        PATCH=$(echo $LATEST_TAG | cut -d. -f3)
+        PATCH=$(echo $LATEST_TAG | cut -d. -f2)
         PATCH=$((PATCH + 1))
-        NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
+        NEW_TAG="v${MAJOR}.${PATCH}"
       fi
-    - 'echo "New tag: $NEW_TAG"'
     - |
-      curl --request POST --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      echo "New tag: '$NEW_TAG'"
+    # Создаем новый релиз в GitLab
+    - |
+      echo "Creating release $NEW_TAG for project $CI_PROJECT_ID"
+      RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
         --data "tag_name=$NEW_TAG" \
         --data "ref=$CI_COMMIT_SHA" \
         --data "name=Release $NEW_TAG" \
         --data "description=Auto-generated release for $NEW_TAG" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
-  needs:
-    - job: win-x64-release
-      artifacts: true
-    - job: osx-x64-release
-      artifacts: true
-    - job: linux-x64-release
-      artifacts: true
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases" -w "\nHTTP_STATUS:%{http_code}")
+      
+      # Извлекаем HTTP-статус из ответа
+      HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+      BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+
+      if [ "$HTTP_STATUS" != "201" ]; then
+        echo "Failed to create release. HTTP status: $HTTP_STATUS"
+        echo "Response: $BODY"
+        exit 1
+      else
+        echo "Release $NEW_TAG created successfully!"
+      fi
+    # Прикрепляем артефакты к релизу
+    - |
+      # Получаем идентификаторы задач publish
+      PUBLISH_WIN_JOB_ID=$(cat publish_win_job_id.txt)
+      echo "PUBLISH WIN JOB ID: $PUBLISH_WIN_JOB_ID"
+      PUBLISH_OSX_JOB_ID=$(cat publish_osx_job_id.txt)
+      echo "PUBLISH OSX JOB ID: $PUBLISH_OSX_JOB_ID"
+      PUBLISH_LINUX_JOB_ID=$(cat publish_linux_job_id.txt)
+      echo "PUBLISH LINUX JOB ID: $PUBLISH_LINUX_JOB_ID"
+      # Прикрепляем артефакты для Windows
+    - |
+        echo "curl --request POST --header \"PRIVATE-TOKEN: $project_token\" --data \"name=TaskPreparationsAvalonia-Windows\" --data \"url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_WIN_JOB_ID/artifacts/raw/win-x64/\" \"$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$RELEASE_ID/assets/links\""
+        RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+          --data "name=TaskPreparationsAvalonia-Windows" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_WIN_JOB_ID/artifacts/download?file_type=archive" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG/assets/links" -w "\nHTTP_STATUS:%{http_code}")
+        HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+        BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+        if [ "$HTTP_STATUS" != "201" ]; then
+          echo "Failed to attach Windows artifact. HTTP status: $HTTP_STATUS"
+          echo "Response: $BODY"
+          exit 1
+        else
+          echo "Windows artifact attached successfully!"
+        fi
+      # Прикрепляем артефакты для macOS
+    - |
+        RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+          --data "name=TaskPreparationsAvalonia-macOS" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_OSX_JOB_ID/artifacts/download?file_type=archive" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG/assets/links" -w "\nHTTP_STATUS:%{http_code}")
+        HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+        BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+        if [ "$HTTP_STATUS" != "201" ]; then
+          echo "Failed to attach macOS artifact. HTTP status: $HTTP_STATUS"
+          echo "Response: $BODY"
+          exit 1
+        else
+          echo "macOS artifact attached successfully!"
+        fi
+      # Прикрепляем артефакты для Linux
+    - |
+        RESPONSE=$(curl --request POST --header "PRIVATE-TOKEN: $project_token" \
+          --data "name=TaskPreparationsAvalonia-Linux" \
+          --data "url=https://$CI_SERVER_HOST/$CI_PROJECT_PATH/-/jobs/$PUBLISH_LINUX_JOB_ID/artifacts/download?file_type=archive" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$NEW_TAG/assets/links" -w "\nHTTP_STATUS:%{http_code}")
+        HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+        BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS:/d')
+        if [ "$HTTP_STATUS" != "201" ]; then
+          echo "Failed to attach Linux artifact. HTTP status: $HTTP_STATUS"
+          echo "Response: $BODY"
+          exit 1
+        else
+          echo "Linux artifact attached successfully!"
+        fi

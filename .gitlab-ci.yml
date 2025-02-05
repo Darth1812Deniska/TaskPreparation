@@ -50,7 +50,7 @@ publish-linux:
 release:
   stage: release
   rules:
-    - if: "$CI_MERGE_REQUEST_IID"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     # Устанавливаем необходимые инструменты для создания релиза
     - apt-get update && apt-get install -y git curl jq

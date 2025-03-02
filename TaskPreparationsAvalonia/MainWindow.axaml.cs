@@ -298,35 +298,46 @@ public partial class MainWindow : Window
         Clipboard.SetTextAsync(TbFullTaskName.Text);
     }
 
-    private void btnCreateTask_Click(object? sender, RoutedEventArgs e)
+    private async void btnCreateTask_Click(object? sender, RoutedEventArgs e)
     {
-        string taskNumber = TbTaskNumber.Text.Trim();
-        string taskName = TbTaskName.Text.Trim();
-        string projectName = TbProjectName.Text.Trim();
+        string? taskNumber = TbTaskNumber.Text?.Trim();
+        string? taskName = TbTaskName.Text?.Trim();
+        string? projectName = TbProjectName.Text?.Trim();
         if (!string.IsNullOrEmpty(taskNumber) && !string.IsNullOrEmpty(taskName))
         {
-            TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
-            TbTaskFolder.Text = taskInfo.TaskFolder;
-            TbFullTaskName.Text = taskInfo.FullTaskName;
-            taskInfo.SaveData();
-            TaskInfos.Items.Add(taskInfo);
-            TaskInfo[] exArr = { taskInfo };
-            TaskInfos.Items.Except(exArr).ToList()
-                .ForEach(i =>
-                {
-                    if (i.TaskState == TaskState.Started)
+            try
+            {
+                TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
+                TbTaskFolder.Text = taskInfo.TaskFolder;
+                TbFullTaskName.Text = taskInfo.FullTaskName;
+                taskInfo.SaveData();
+                TaskInfos.Items.Add(taskInfo);
+                TaskInfo[] exArr = { taskInfo };
+                TaskInfos.Items.Except(exArr).ToList()
+                    .ForEach(i =>
                     {
-                        i.Stop();
-                    }
-                });
-            taskInfo.Start();
-            BtnCreateTask.IsVisible = false;
-            BtnPauseTask.IsVisible = true;
+                        if (i.TaskState == TaskState.Started)
+                        {
+                            i.Stop();
+                        }
+                    });
+                taskInfo.Start();
+                BtnCreateTask.IsVisible = false;
+                BtnPauseTask.IsVisible = true;
 
-            LbTaskInfos.ItemsSource = null;
-            LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
-            TbTodayTasks.Text = TodayTasksText;
-            LbTaskInfos.SelectedItem = taskInfo;
+                LbTaskInfos.ItemsSource = null;
+                LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
+                TbTodayTasks.Text = TodayTasksText;
+                LbTaskInfos.SelectedItem = taskInfo;
+            }
+            catch (Exception exception)
+            {
+                var box = MessageBoxManager.GetMessageBoxStandard("Ошибка!",
+                    $"При создании задачи \"{taskNumber}\" произошла ошбибка: {exception}", ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
+                    WindowStartupLocation.CenterOwner);
+                var mbResult = await box.ShowAsync();
+            }
+            
         }
         else
         {
@@ -406,7 +417,7 @@ public partial class MainWindow : Window
         Clipboard?.SetTextAsync(TbTodayTasks.Text);
     }
 
-    private void BtnOpenJiraTask_Click(object? sender, RoutedEventArgs e)
+    private async void BtnOpenJiraTask_Click(object? sender, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(TbTaskLink.Text))
             return;
@@ -422,33 +433,44 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            MessageBoxManager.GetMessageBoxStandard("Ошибка",
+            await MessageBoxManager.GetMessageBoxStandard("Ошибка",
                 exception.Message, ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
-                WindowStartupLocation.CenterOwner);
+                WindowStartupLocation.CenterOwner).ShowAsync();
         }
     }
 
-    private void btnEvrDaySo_Click(object sender, RoutedEventArgs e)
+    private async void btnEvrDaySo_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button curBtn)
         {
             if (curBtn.Content == null) return;
             string? tskName = curBtn.Content.ToString();
-            TaskInfo taskInfo = new TaskInfo(tskName);
-            TaskInfos.Items.Add(taskInfo);
-            TaskInfo[] exArr = { taskInfo };
-            TaskInfos.Items.Except(exArr).ToList()
-                .ForEach(i =>
-                {
-                    if (i.TaskState == TaskState.Started)
+            try
+            {
+                TaskInfo taskInfo = new TaskInfo(tskName);
+                TaskInfos.Items.Add(taskInfo);
+                TaskInfo[] exArr = { taskInfo };
+                TaskInfos.Items.Except(exArr).ToList()
+                    .ForEach(i =>
                     {
-                        i.Stop();
-                    }
-                });
-            LbTaskInfos.ItemsSource = null;
-            LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
-            TbTodayTasks.Text = TodayTasksText;
-            LbTaskInfos.SelectedItem = taskInfo;
+                        if (i.TaskState == TaskState.Started)
+                        {
+                            i.Stop();
+                        }
+                    });
+                LbTaskInfos.ItemsSource = null;
+                LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
+                TbTodayTasks.Text = TodayTasksText;
+                LbTaskInfos.SelectedItem = taskInfo;
+            }
+            catch (Exception exception)
+            {
+                var box = MessageBoxManager.GetMessageBoxStandard("Ошибка!",
+                    $"При создании задачи \"{tskName}\" произошла ошбибка: {exception}", ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
+                    WindowStartupLocation.CenterOwner);
+                await box.ShowAsync();
+            }
+            
         }
     }
 

@@ -11,12 +11,13 @@ public class TaskInfo
     #region fields
 
     private int _notificationsCount = 0;
+    private static string? _rootFolder;
 
     #endregion
 
     #region Constants
 
-    private const string RootFolder = @"D:\Доработки";
+    private static string? RootFolder => _rootFolder;
 
     #endregion
 
@@ -38,8 +39,12 @@ public class TaskInfo
     public double TodayTaskDuration => GetTodayTaskDuration();
     public double RoundedTodayTaskDuration => GetRoundedTodayTaskDuration();
     public string Note { get; set; }
-    public string ProjectName { get; set; }
+    public string? ProjectName { get; set; }
 
+    public static void SetRootFolder(string rootFolder)
+    {
+        _rootFolder = rootFolder;
+    }
 
     public int NotificationsCount
     {
@@ -56,10 +61,14 @@ public class TaskInfo
     {
     }
 
-    public TaskInfo(string taskNumber, string taskName, string projectName)
+    public TaskInfo(string? taskNumber, string? taskName, string? projectName)
     {
-        TaskNumber = taskNumber.Trim().TrimEnd('.');
-        TaskName = taskName.Trim().TrimEnd('.');
+        if (string.IsNullOrEmpty(RootFolder))
+        {
+            throw new Exception("Не установленна корреная директория для доработок");
+        }
+        if (taskNumber != null) TaskNumber = taskNumber.Trim().TrimEnd('.');
+        if (taskName != null) TaskName = taskName.Trim().TrimEnd('.');
         ProjectName = projectName;
         TaskStarts = new List<DateTime>();
         TaskStops = new List<DateTime>();

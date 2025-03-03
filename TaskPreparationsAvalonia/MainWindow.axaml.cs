@@ -7,23 +7,18 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Notifications;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Notification;
 using Dapplo.Jira;
 using Dapplo.Jira.Entities;
 using Dapplo.Jira.Query;
 using Microsoft.Extensions.Configuration;
 using MsBox.Avalonia;
-using MsBox.Avalonia.Dto;
 using MsBox.Avalonia.Enums;
-using MsBox.Avalonia.Models;
 using TaskPreparationCommonClasses;
 using TaskPreparationsAvalonia.AdditionalWindows;
 
@@ -33,7 +28,7 @@ public partial class MainWindow : Window
 {
     #region private fields
 
-    private readonly INotificationManager _notificationManager;
+    
     private readonly IConfigurationRoot _config = new ConfigurationBuilder()
         .AddJsonFile("appsettings.json")
         .AddEnvironmentVariables()
@@ -67,6 +62,7 @@ public partial class MainWindow : Window
 
     private int? EvrdNotificationSpan => Settings?.EvrdNotificationSpan;
     private int? TaskNotificationSpan => Settings?.TaskNotificationSpan;
+    private string? TaskDirectoryPath => Settings?.TaskDirectoryPath;
     private string TodayTasksText => GetTodayTasksText();
     private DateTime SelectedDate => GetSelectedDate();
     private BackgroundWorker Worker { get; }
@@ -83,6 +79,12 @@ public partial class MainWindow : Window
             UserSettings.InitUserSettingsDirectory();
         }
 
+        if (string.IsNullOrEmpty(TaskDirectoryPath))
+        {
+            throw new Exception("Не задан путь для хранения доработок");
+        }
+        TaskInfo.SetRootFolder(TaskDirectoryPath);
+
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
@@ -90,11 +92,7 @@ public partial class MainWindow : Window
         EverydayTaskInfoTemplates.Load();
         UserSettings.LoadUnfinishedTasks();
         
-        _notificationManager = new WindowNotificationManager(this)
-        {
-            Position = NotificationPosition.BottomRight,
-            MaxItems = 3
-        };
+        
 
         LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
         TbTodayTasks.Text = TodayTasksText;
@@ -116,6 +114,8 @@ public partial class MainWindow : Window
         Worker.DoWork += Worker_DoWork;
         Worker.ProgressChanged += Worker_ProgressChanged;
         Worker.RunWorkerAsync();
+        
+        
     }
 
     #endregion
@@ -734,7 +734,5 @@ public partial class MainWindow : Window
 
     private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        // Пример вызова уведомления
-        _notificationManager.Show(new Notification("Заголовок", "Это тестовое уведомление!", NotificationType.Information));
     }
 }

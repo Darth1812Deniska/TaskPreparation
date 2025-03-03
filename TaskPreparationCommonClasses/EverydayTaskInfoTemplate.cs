@@ -1,8 +1,6 @@
-﻿using System.Collections.Generic;
-using System.IO;
-using System.Xml.Serialization;
+﻿using System.Xml.Serialization;
 
-namespace TaskPreparationsAvalonia;
+namespace TaskPreparationCommonClasses;
 
 public class EverydayTaskInfoTemplate
 {
@@ -27,7 +25,6 @@ public class EverydayTaskInfoTemplate
 
 public class EverydayTaskInfoTemplateCollection:List<EverydayTaskInfoTemplate>
 {
-    public EverydayTaskInfoTemplateCollection() { }
     public new void Add(EverydayTaskInfoTemplate template)
     {
         base.Add(template);

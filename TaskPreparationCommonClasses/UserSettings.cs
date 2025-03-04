@@ -12,13 +12,15 @@ public static class UserSettings
     private const string WorkingDayTimeStartsFileName = "workingDayTimeStarts.xml";
     // Название файла хранящего список незаконченных задач на конец рабочего дня
     private const string UnfinishedTasksFileName = "UnfinishedTasks.xml";
+    // Название файла бэкапа настроек
+    private const string SettingsBackupFileName = "backup.appsettings.json";
 
     #endregion
 
     #region Поля
 
     private static List<DateTime>? _workingDayTimeStarts;
-    private static List<TaskInfo>? _unfinishedTasks = new List<TaskInfo>();
+    private static List<TaskInfo>? _unfinishedTasks = new();
     private static bool _settingsDirectoryInitizialized = false;
 
     #endregion
@@ -38,6 +40,9 @@ public static class UserSettings
     private static string UserSettingsDirectoryFullPath => GetUserSettingsDirectoryFullPath();
     private static string UnfinishedTasksFileFullPath => GetUnfinishedTasksFileFullPath();
     private static string WorkingDayTimeStartsFileFullPath => GetWorkingDayTimeStartsFileFullPath();
+    private static string SettingsBackupFileFullPath => GetSettingsBackupFileFullPath();
+
+    
 
     #endregion
 
@@ -112,6 +117,10 @@ public static class UserSettings
     {
         return Path.Combine(UserSettingsDirectoryFullPath, WorkingDayTimeStartsFileName);
     }
+    private static string GetSettingsBackupFileFullPath()
+    {
+        return Path.Combine(UserSettingsDirectoryFullPath, SettingsBackupFileName);
+    }
 
     #endregion
 
@@ -176,6 +185,14 @@ public static class UserSettings
         XmlSerializer serializer = new XmlSerializer(_workingDayTimeStarts?.GetType() ?? throw new InvalidOperationException());
         using FileStream fs = new FileStream(savingPath, FileMode.Create);
         serializer.Serialize(fs, _workingDayTimeStarts);
+    }
+
+    public static void SaveSettingsBackup()
+    {
+        if (File.Exists("appsettings.json"))
+        {
+            File.Copy("appsettings.json", SettingsBackupFileFullPath, true);
+        }
     }
 
     #endregion

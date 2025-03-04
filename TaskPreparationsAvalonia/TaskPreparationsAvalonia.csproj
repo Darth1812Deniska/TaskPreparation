@@ -50,4 +50,10 @@
     <ItemGroup>
       <ProjectReference Include="..\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="System.Windows.Extensions">
+        <HintPath>bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Windows.Extensions.dll</HintPath>
+      </Reference>
+    </ItemGroup>
 </Project>

@@ -664,9 +664,11 @@ public partial class MainWindow : Window
 
     private void MainWindow_OnClosed(object? sender, EventArgs e)
     {
+        
         TaskInfos.Save();
         UserSettings.SaveWorkingDayTimeStarts();
         UserSettings.SaveUnfinishedTasks();
+        UserSettings.SaveSettingsBackup();
         EverydayTaskInfoTemplates.Save();
     }
 
@@ -777,6 +779,6 @@ public partial class MainWindow : Window
 
     private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
+        //ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
     }
 }

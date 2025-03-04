@@ -9,11 +9,12 @@
         FontSize="12"
         Loaded="Control_OnLoaded"
         Closing="wndMain_Closing"
-        Closed="MainWindow_OnClosed">
-    <Grid RowDefinitions="Auto,Auto,*">
+        Closed="MainWindow_OnClosed"> 
+    
+    <Grid RowDefinitions="Auto,Auto,*, Auto">
         <DockPanel Grid.Row="0">
             <Menu IsVisible="False" DockPanel.Dock="Top" Margin="0" Padding="0">
-                <MenuItem Header="тестовая кнопка" IsVisible="False" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
+                <MenuItem Header="тестовая кнопка" IsVisible="True" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
             </Menu>
         </DockPanel>
         <Separator IsVisible="False" Grid.Row="1"></Separator>
@@ -158,5 +159,8 @@
                 </Button>
             </Grid>
         </Grid>
+        <Border Grid.Row="3" Name="BrdNotificationBorder">
+            
+        </Border>
     </Grid>
 </Window>

@@ -1,28 +1,29 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Media;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Notifications;
-using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Notification;
+using Avalonia.Notification.Controls;
+using Dapplo.Jira;
+using Dapplo.Jira.Entities;
+using Dapplo.Jira.Query;
 using Microsoft.Extensions.Configuration;
 using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
-using Dapplo.Jira;
-using Dapplo.Jira.Query;
-using Dapplo.Jira.Entities;
-using TaskPreparationsAvalonia.AdditionalWindows;
-using System.Threading.Tasks;
 using TaskPreparationCommonClasses;
+using TaskPreparationsAvalonia.AdditionalWindows;
 
 namespace TaskPreparationsAvalonia;
 
@@ -30,18 +31,20 @@ public partial class MainWindow : Window
 {
     #region private fields
 
+    
     private readonly IConfigurationRoot _config = new ConfigurationBuilder()
         .AddJsonFile("appsettings.json")
         .AddEnvironmentVariables()
         .Build();
 
 
-    private bool _closingConfirmed = false;
+    private bool _closingConfirmed;
 
     #endregion
 
     #region properties
-
+    public INotificationMessageManager Manager { get; } = new NotificationMessageManager();
+    
     private Settings? Settings => _config.GetSection("Settings").Get<Settings>();
     private string? JiraLogin => Settings?.JiraLogin;
     private string? JiraPassword => Settings?.JiraPassword;
@@ -63,6 +66,7 @@ public partial class MainWindow : Window
 
     private int? EvrdNotificationSpan => Settings?.EvrdNotificationSpan;
     private int? TaskNotificationSpan => Settings?.TaskNotificationSpan;
+    private string? TaskDirectoryPath => Settings?.TaskDirectoryPath;
     private string TodayTasksText => GetTodayTasksText();
     private DateTime SelectedDate => GetSelectedDate();
     private BackgroundWorker Worker { get; }
@@ -79,26 +83,30 @@ public partial class MainWindow : Window
             UserSettings.InitUserSettingsDirectory();
         }
 
+        if (string.IsNullOrEmpty(TaskDirectoryPath))
+        {
+            throw new Exception("Не задан путь для хранения доработок");
+        }
+        TaskInfo.SetRootFolder(TaskDirectoryPath);
+
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
         UserSettings.LoadWorkingDayTimeStarts();
         EverydayTaskInfoTemplates.Load();
         UserSettings.LoadUnfinishedTasks();
-
+        
         LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
         TbTodayTasks.Text = TodayTasksText;
-
-
+        
         TaskInfos.Items.CollectionChanged += Items_CollectionChanged;
 
         foreach (EverydayTaskInfoTemplate template in EverydayTaskInfoTemplates.Items)
         {
             AddEverydayTaskInfoTemplateToStackPanel(template);
         }
-
-
-        Worker = new BackgroundWorker()
+        
+        Worker = new BackgroundWorker
         {
             WorkerReportsProgress = true,
             WorkerSupportsCancellation = true
@@ -106,6 +114,10 @@ public partial class MainWindow : Window
         Worker.DoWork += Worker_DoWork;
         Worker.ProgressChanged += Worker_ProgressChanged;
         Worker.RunWorkerAsync();
+
+        NotificationMessageContainer notificationMessageContainer = new NotificationMessageContainer();
+        notificationMessageContainer.Manager = Manager;
+        BrdNotificationBorder.Child = notificationMessageContainer;
     }
 
     #endregion
@@ -122,13 +134,13 @@ public partial class MainWindow : Window
             Width = GridLength.Auto
         };
         grid.ColumnDefinitions.Add(delColumnDefinition);
-        Button tskButton = new Button()
+        Button tskButton = new Button
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = template
         };
         tskButton.Click += btnEvrDaySo_Click;
-        Button delButton = new Button()
+        Button delButton = new Button
         {
             VerticalAlignment = VerticalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Center,
@@ -151,29 +163,70 @@ public partial class MainWindow : Window
 
     private void CalculateAndSendNotificationForTasks(List<TaskInfo> taskInfos, int? interval)
     {
-        /*foreach (var task in taskInfos)
+        foreach (var task in taskInfos)
         {
             DateTime lastStartTime = task.TaskStarts.LastOrDefault();
             TimeSpan activeTimeSpan = DateTime.Now - lastStartTime;
-            int notificationCount = (int)Math.Round(activeTimeSpan.TotalMinutes) / interval;
+            int? notificationCount = (int)Math.Round(activeTimeSpan.TotalMinutes) / interval;
             if (notificationCount > task.NotificationsCount)
             {
                 string notificationText =
                     $"Задача \"{task.TaskName}\" в работе уже {Math.Round(activeTimeSpan.TotalMinutes)} минут";
-                var content = new NotificationContent
-                {
-                    Title = "NewTaskPreparation",
-                    Message = notificationText,
-                    Type = NotificationType.None
-                };
-#if WINDOWS
-                SystemSounds.Beep.Play();
-#endif
-
-                NotificationManager.Show(content);
+                
+                ShowToast("Task Preparation", notificationText);
                 task.AddNotification();
             }
-        }*/
+        }
+    }
+
+    private void ShowToast(string title, string message)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            SystemSounds.Beep.Play();
+            Manager
+                .CreateMessage()
+                .Accent("#1751C3")
+                .Background("#333")
+                .HasBadge("Info")
+                .HasHeader(title)
+                .HasMessage(message)
+                .Dismiss().WithButton("OK", button => { })
+                .Dismiss().WithDelay(TimeSpan.FromSeconds(5))
+                .Queue();
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            // Используем notify-send для Linux
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "notify-send",
+                Arguments = $"\"{title}\" \"{message}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            using Process process = new Process();
+            process.StartInfo = startInfo;
+            process.Start();
+            process.WaitForExit();
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            // Используем osascript для macOS
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "osascript",
+                Arguments = $"-e 'display notification \"{message}\" with title \"{title}\"'",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            using Process process = new Process();
+            process.StartInfo = startInfo;
+            process.Start();
+            process.WaitForExit();
+        }
     }
 
     private string GetTodayTasksText()
@@ -228,22 +281,28 @@ public partial class MainWindow : Window
 
     private void UpdateTextFields(TaskInfo? taskInfo)
     {
-        TbFullTaskDuration.Text = taskInfo.FullTaskDuration.ToString("N1");
-        TbTodayTaskDuration.Text = taskInfo.TodayTaskDuration.ToString("N1");
+        if (taskInfo != null)
+        {
+            TbFullTaskDuration.Text = taskInfo.FullTaskDuration.ToString("N1");
+            TbTodayTaskDuration.Text = taskInfo.TodayTaskDuration.ToString("N1");
+        }
     }
 
     private void AddEvrTask()
     {
-        string? newEvrTask = TbNewEvrTask.Text.Trim();
-        if (string.IsNullOrEmpty(newEvrTask))
+        if (TbNewEvrTask.Text != null)
         {
-            return;
+            string? newEvrTask = TbNewEvrTask.Text.Trim();
+            if (string.IsNullOrEmpty(newEvrTask))
+            {
+                return;
+            }
+
+            EverydayTaskInfoTemplate everydayTaskInfo = new EverydayTaskInfoTemplate(newEvrTask);
+            EverydayTaskInfoTemplates.Items.Add(everydayTaskInfo);
+
+            AddEverydayTaskInfoTemplateToStackPanel(everydayTaskInfo);
         }
-
-        EverydayTaskInfoTemplate everydayTaskInfo = new EverydayTaskInfoTemplate(newEvrTask);
-        EverydayTaskInfoTemplates.Items.Add(everydayTaskInfo);
-
-        AddEverydayTaskInfoTemplateToStackPanel(everydayTaskInfo);
 
         TbNewEvrTask.Clear();
     }
@@ -270,10 +329,13 @@ public partial class MainWindow : Window
 
     private void btnOpenTaskFolder_Click(object? sender, RoutedEventArgs e)
     {
-        string taskFolderString = TbTaskFolder.Text.Trim();
-        if (string.IsNullOrEmpty(taskFolderString))
+        if (TbTaskFolder.Text != null)
         {
-            return;
+            string taskFolderString = TbTaskFolder.Text.Trim();
+            if (string.IsNullOrEmpty(taskFolderString))
+            {
+                return;
+            }
         }
 
         if (LbTaskInfos.SelectedItem is TaskInfo selTaskInfo)
@@ -298,35 +360,46 @@ public partial class MainWindow : Window
         Clipboard.SetTextAsync(TbFullTaskName.Text);
     }
 
-    private void btnCreateTask_Click(object? sender, RoutedEventArgs e)
+    private async void btnCreateTask_Click(object? sender, RoutedEventArgs e)
     {
-        string taskNumber = TbTaskNumber.Text.Trim();
-        string taskName = TbTaskName.Text.Trim();
-        string projectName = TbProjectName.Text.Trim();
+        string? taskNumber = TbTaskNumber.Text?.Trim();
+        string? taskName = TbTaskName.Text?.Trim();
+        string? projectName = TbProjectName.Text?.Trim();
         if (!string.IsNullOrEmpty(taskNumber) && !string.IsNullOrEmpty(taskName))
         {
-            TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
-            TbTaskFolder.Text = taskInfo.TaskFolder;
-            TbFullTaskName.Text = taskInfo.FullTaskName;
-            taskInfo.SaveData();
-            TaskInfos.Items.Add(taskInfo);
-            TaskInfo[] exArr = { taskInfo };
-            TaskInfos.Items.Except(exArr).ToList()
-                .ForEach(i =>
-                {
-                    if (i.TaskState == TaskState.Started)
+            try
+            {
+                TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
+                TbTaskFolder.Text = taskInfo.TaskFolder;
+                TbFullTaskName.Text = taskInfo.FullTaskName;
+                taskInfo.SaveData();
+                TaskInfos.Items.Add(taskInfo);
+                TaskInfo[] exArr = { taskInfo };
+                TaskInfos.Items.Except(exArr).ToList()
+                    .ForEach(i =>
                     {
-                        i.Stop();
-                    }
-                });
-            taskInfo.Start();
-            BtnCreateTask.IsVisible = false;
-            BtnPauseTask.IsVisible = true;
+                        if (i.TaskState == TaskState.Started)
+                        {
+                            i.Stop();
+                        }
+                    });
+                taskInfo.Start();
+                BtnCreateTask.IsVisible = false;
+                BtnPauseTask.IsVisible = true;
 
-            LbTaskInfos.ItemsSource = null;
-            LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
-            TbTodayTasks.Text = TodayTasksText;
-            LbTaskInfos.SelectedItem = taskInfo;
+                LbTaskInfos.ItemsSource = null;
+                LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
+                TbTodayTasks.Text = TodayTasksText;
+                LbTaskInfos.SelectedItem = taskInfo;
+            }
+            catch (Exception exception)
+            {
+                var box = MessageBoxManager.GetMessageBoxStandard("Ошибка!",
+                    $"При создании задачи \"{taskNumber}\" произошла ошбибка: {exception}", ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
+                    WindowStartupLocation.CenterOwner);
+                var mbResult = await box.ShowAsync();
+            }
+            
         }
         else
         {
@@ -406,14 +479,14 @@ public partial class MainWindow : Window
         Clipboard?.SetTextAsync(TbTodayTasks.Text);
     }
 
-    private void BtnOpenJiraTask_Click(object? sender, RoutedEventArgs e)
+    private async void BtnOpenJiraTask_Click(object? sender, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(TbTaskLink.Text))
             return;
         string jiraLink = TbTaskLink.Text.Trim();
         try
         {
-            var psi = new ProcessStartInfo()
+            var psi = new ProcessStartInfo
             {
                 FileName = jiraLink,
                 UseShellExecute = true
@@ -422,33 +495,44 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            MessageBoxManager.GetMessageBoxStandard("Ошибка",
+            await MessageBoxManager.GetMessageBoxStandard("Ошибка",
                 exception.Message, ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
-                WindowStartupLocation.CenterOwner);
+                WindowStartupLocation.CenterOwner).ShowAsync();
         }
     }
 
-    private void btnEvrDaySo_Click(object sender, RoutedEventArgs e)
+    private async void btnEvrDaySo_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button curBtn)
         {
             if (curBtn.Content == null) return;
             string? tskName = curBtn.Content.ToString();
-            TaskInfo taskInfo = new TaskInfo(tskName);
-            TaskInfos.Items.Add(taskInfo);
-            TaskInfo[] exArr = { taskInfo };
-            TaskInfos.Items.Except(exArr).ToList()
-                .ForEach(i =>
-                {
-                    if (i.TaskState == TaskState.Started)
+            try
+            {
+                TaskInfo taskInfo = new TaskInfo(tskName);
+                TaskInfos.Items.Add(taskInfo);
+                TaskInfo[] exArr = { taskInfo };
+                TaskInfos.Items.Except(exArr).ToList()
+                    .ForEach(i =>
                     {
-                        i.Stop();
-                    }
-                });
-            LbTaskInfos.ItemsSource = null;
-            LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
-            TbTodayTasks.Text = TodayTasksText;
-            LbTaskInfos.SelectedItem = taskInfo;
+                        if (i.TaskState == TaskState.Started)
+                        {
+                            i.Stop();
+                        }
+                    });
+                LbTaskInfos.ItemsSource = null;
+                LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
+                TbTodayTasks.Text = TodayTasksText;
+                LbTaskInfos.SelectedItem = taskInfo;
+            }
+            catch (Exception exception)
+            {
+                var box = MessageBoxManager.GetMessageBoxStandard("Ошибка!",
+                    $"При создании задачи \"{tskName}\" произошла ошбибка: {exception}", ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
+                    WindowStartupLocation.CenterOwner);
+                await box.ShowAsync();
+            }
+            
         }
     }
 
@@ -476,7 +560,7 @@ public partial class MainWindow : Window
                 UserSettings.WorkingDayTimeStarts.Add(dateimeToAdd);
                 UserSettings.SaveWorkingDayTimeStarts();
 
-                if (UserSettings.UnfinishedTasks.Count != 0)
+                if (UserSettings.UnfinishedTasks != null && UserSettings.UnfinishedTasks.Count != 0)
                 {
                     string unfinishedTasksString = string.Join("\n", UserSettings.UnfinishedTasks);
                     string message = $"Задачи: {unfinishedTasksString}\nне завершены.\nПродолжить?";
@@ -571,7 +655,7 @@ public partial class MainWindow : Window
     }
 
     private void Items_CollectionChanged(object? sender,
-        System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        NotifyCollectionChangedEventArgs e)
     {
         TbTodayTasks.Text = TodayTasksText;
         LbTaskInfos.ItemsSource = null;
@@ -693,6 +777,6 @@ public partial class MainWindow : Window
 
     private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        
+        ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
     }
 }

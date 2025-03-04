@@ -14,9 +14,6 @@ using Dapplo.Jira.Query;
 using Dapplo.Jira.Entities;
 using System.Diagnostics;
 using System.Media;
-using System.Windows.Forms;
-using NewTaskPreparation.Properties;
-using Application = System.Windows.Application;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
@@ -279,21 +276,31 @@ public partial class MainWindow : Window
         if (sender is Button curBtn)
         {
             string tskName = curBtn.Content.ToString();
-            TaskInfo taskInfo = new TaskInfo(tskName);
-            TaskInfos.Items.Add(taskInfo);
-            TaskInfo[] exArr = { taskInfo };
-            TaskInfos.Items.Except(exArr).ToList()
-                .ForEach(i =>
-                {
-                    if (i.TaskState == TaskState.Started)
+            try
+            {
+                TaskInfo taskInfo = new TaskInfo(tskName);
+                TaskInfos.Items.Add(taskInfo);
+                TaskInfo[] exArr = { taskInfo };
+                TaskInfos.Items.Except(exArr).ToList()
+                    .ForEach(i =>
                     {
-                        i.Stop();
-                    }
-                });
-            LbTaskInfos.ItemsSource = null;
-            LbTaskInfos.ItemsSource = TaskInfos.Items;
-            TbTodayTasks.Text = TodayTasksText;
-            LbTaskInfos.SelectedItem = taskInfo;
+                        if (i.TaskState == TaskState.Started)
+                        {
+                            i.Stop();
+                        }
+                    });
+                LbTaskInfos.ItemsSource = null;
+                LbTaskInfos.ItemsSource = TaskInfos.Items;
+                TbTodayTasks.Text = TodayTasksText;
+                LbTaskInfos.SelectedItem = taskInfo;
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show($"При создании задачи \"{tskName}\" произошла ошбибка: {exception}",
+                    "Ошибка!",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            
         }
     }
 
@@ -414,28 +421,38 @@ public partial class MainWindow : Window
         string projectName = TbProjectName.Text.Trim();
         if (!string.IsNullOrEmpty(taskNumber) && !string.IsNullOrEmpty(taskName))
         {
-            TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
-            TbTaskFolder.Text = taskInfo.TaskFolder;
-            TbFullTaskName.Text = taskInfo.FullTaskName;
-            taskInfo.SaveData();
-            TaskInfos.Items.Add(taskInfo);
-            TaskInfo[] exArr = { taskInfo };
-            TaskInfos.Items.Except(exArr).ToList()
-                .ForEach(i =>
-                {
-                    if (i.TaskState == TaskState.Started)
+            try
+            {
+                TaskInfo taskInfo = new TaskInfo(taskNumber, taskName, projectName);
+                TbTaskFolder.Text = taskInfo.TaskFolder;
+                TbFullTaskName.Text = taskInfo.FullTaskName;
+                taskInfo.SaveData();
+                TaskInfos.Items.Add(taskInfo);
+                TaskInfo[] exArr = { taskInfo };
+                TaskInfos.Items.Except(exArr).ToList()
+                    .ForEach(i =>
                     {
-                        i.Stop();
-                    }
-                });
-            taskInfo.Start();
-            BtnCreateTask.Visibility = Visibility.Hidden;
-            BtnPauseTask.Visibility = Visibility.Visible;
+                        if (i.TaskState == TaskState.Started)
+                        {
+                            i.Stop();
+                        }
+                    });
+                taskInfo.Start();
+                BtnCreateTask.Visibility = Visibility.Hidden;
+                BtnPauseTask.Visibility = Visibility.Visible;
 
-            LbTaskInfos.ItemsSource = null;
-            LbTaskInfos.ItemsSource = TaskInfos.Items;
-            TbTodayTasks.Text = TodayTasksText;
-            LbTaskInfos.SelectedItem = taskInfo;
+                LbTaskInfos.ItemsSource = null;
+                LbTaskInfos.ItemsSource = TaskInfos.Items;
+                TbTodayTasks.Text = TodayTasksText;
+                LbTaskInfos.SelectedItem = taskInfo;
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show($"При создании задачи \"{taskNumber}\" произошла ошбибка: {exception}",
+                    "Ошибка!",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            
         }
         else
         {

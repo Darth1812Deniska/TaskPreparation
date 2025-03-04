@@ -7,12 +7,15 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Media;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Notification;
+using Avalonia.Notification.Controls;
 using Dapplo.Jira;
 using Dapplo.Jira.Entities;
 using Dapplo.Jira.Query;
@@ -40,6 +43,7 @@ public partial class MainWindow : Window
     #endregion
 
     #region properties
+    public INotificationMessageManager Manager { get; } = new NotificationMessageManager();
     
     private Settings? Settings => _config.GetSection("Settings").Get<Settings>();
     private string? JiraLogin => Settings?.JiraLogin;
@@ -92,20 +96,16 @@ public partial class MainWindow : Window
         EverydayTaskInfoTemplates.Load();
         UserSettings.LoadUnfinishedTasks();
         
-        
-
         LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
         TbTodayTasks.Text = TodayTasksText;
-
-
+        
         TaskInfos.Items.CollectionChanged += Items_CollectionChanged;
 
         foreach (EverydayTaskInfoTemplate template in EverydayTaskInfoTemplates.Items)
         {
             AddEverydayTaskInfoTemplateToStackPanel(template);
         }
-
-
+        
         Worker = new BackgroundWorker
         {
             WorkerReportsProgress = true,
@@ -114,8 +114,10 @@ public partial class MainWindow : Window
         Worker.DoWork += Worker_DoWork;
         Worker.ProgressChanged += Worker_ProgressChanged;
         Worker.RunWorkerAsync();
-        
-        
+
+        NotificationMessageContainer notificationMessageContainer = new NotificationMessageContainer();
+        notificationMessageContainer.Manager = Manager;
+        BrdNotificationBorder.Child = notificationMessageContainer;
     }
 
     #endregion
@@ -170,19 +172,60 @@ public partial class MainWindow : Window
             {
                 string notificationText =
                     $"Задача \"{task.TaskName}\" в работе уже {Math.Round(activeTimeSpan.TotalMinutes)} минут";
-                /*var content = new NotificationContent
-                {
-                    Title = "NewTaskPreparation",
-                    Message = notificationText,
-                    Type = NotificationType.None
-                };
-#if WINDOWS
-                SystemSounds.Beep.Play();
-#endif
-
-                NotificationManager.Show(content);*/
+                
+                ShowToast("Task Preparation", notificationText);
                 task.AddNotification();
             }
+        }
+    }
+
+    private void ShowToast(string title, string message)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            SystemSounds.Beep.Play();
+            Manager
+                .CreateMessage()
+                .Accent("#1751C3")
+                .Background("#333")
+                .HasBadge("Info")
+                .HasHeader(title)
+                .HasMessage(message)
+                .Dismiss().WithButton("OK", button => { })
+                .Dismiss().WithDelay(TimeSpan.FromSeconds(5))
+                .Queue();
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            // Используем notify-send для Linux
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "notify-send",
+                Arguments = $"\"{title}\" \"{message}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            using Process process = new Process();
+            process.StartInfo = startInfo;
+            process.Start();
+            process.WaitForExit();
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            // Используем osascript для macOS
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "osascript",
+                Arguments = $"-e 'display notification \"{message}\" with title \"{title}\"'",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            using Process process = new Process();
+            process.StartInfo = startInfo;
+            process.Start();
+            process.WaitForExit();
         }
     }
 
@@ -734,5 +777,6 @@ public partial class MainWindow : Window
 
     private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
+        ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
     }
 }

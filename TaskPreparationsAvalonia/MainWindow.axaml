@@ -11,10 +11,9 @@
         Closing="wndMain_Closing"
         Closed="MainWindow_OnClosed"> 
     
-    <Grid RowDefinitions="Auto,Auto,*">
-
+    <Grid RowDefinitions="Auto,Auto,*, Auto">
         <DockPanel Grid.Row="0">
-            <Menu IsVisible="True" DockPanel.Dock="Top" Margin="0" Padding="0">
+            <Menu IsVisible="False" DockPanel.Dock="Top" Margin="0" Padding="0">
                 <MenuItem Header="тестовая кнопка" IsVisible="True" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
             </Menu>
         </DockPanel>
@@ -160,5 +159,8 @@
                 </Button>
             </Grid>
         </Grid>
+        <Border Grid.Row="3" Name="BrdNotificationBorder">
+            
+        </Border>
     </Grid>
 </Window>

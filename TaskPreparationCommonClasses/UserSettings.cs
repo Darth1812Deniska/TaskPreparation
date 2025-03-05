@@ -40,7 +40,7 @@ public static class UserSettings
     private static string UserSettingsDirectoryFullPath => GetUserSettingsDirectoryFullPath();
     private static string UnfinishedTasksFileFullPath => GetUnfinishedTasksFileFullPath();
     private static string WorkingDayTimeStartsFileFullPath => GetWorkingDayTimeStartsFileFullPath();
-    private static string SettingsBackupFileFullPath => GetSettingsBackupFileFullPath();
+    public static string SettingsBackupFileFullPath => GetSettingsBackupFileFullPath();
 
     
 

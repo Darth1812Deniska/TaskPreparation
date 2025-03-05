@@ -31,7 +31,6 @@ public partial class MainWindow : Window
 {
     #region private fields
 
-    
     private readonly IConfigurationRoot _config = new ConfigurationBuilder()
         .AddJsonFile("appsettings.json")
         .AddEnvironmentVariables()
@@ -43,8 +42,9 @@ public partial class MainWindow : Window
     #endregion
 
     #region properties
-    public INotificationMessageManager Manager { get; } = new NotificationMessageManager();
-    
+
+    public INotificationMessageManager NotificationManager { get; } = new NotificationMessageManager();
+
     private Settings? Settings => _config.GetSection("Settings").Get<Settings>();
     private string? JiraLogin => Settings?.JiraLogin;
     private string? JiraPassword => Settings?.JiraPassword;
@@ -83,10 +83,34 @@ public partial class MainWindow : Window
             UserSettings.InitUserSettingsDirectory();
         }
 
-        if (string.IsNullOrEmpty(TaskDirectoryPath))
+        // Проверить настройки в корне
+        if (!CheckSettingsList(_config, out var emptySettingsList))
         {
-            throw new Exception("Не задан путь для хранения доработок");
+            if (!File.Exists(UserSettings.SettingsBackupFileFullPath))
+            {
+                throw new Exception(
+                    $"Не заполнены пользовательские параметры. " +
+                    $"Заполните {string.Join(", ", emptySettingsList)} в appsettings.json");
+            }
+
+            // Если есть пустые параметры, то тянем бэкап
+            IConfigurationRoot backupConfig = new ConfigurationBuilder()
+                .AddJsonFile(UserSettings.SettingsBackupFileFullPath)
+                .AddEnvironmentVariables()
+                .Build();
+            // Проверяем бэкап
+            if (!CheckSettingsList(backupConfig, out var emptyBackupSettingsList))
+            {
+                // Если и он не очень, то возвращаем сообщение об ошибке, с просьбой заполнить
+                throw new Exception("Не удалось загрузить настройки из бэкапа");
+            }
+
+            // Если бэкап не пуст, то заменяем настройки и делаем релоад
+            File.Copy(UserSettings.SettingsBackupFileFullPath, "appsettings.json", true);
+            _config.Reload();
         }
+
+
         TaskInfo.SetRootFolder(TaskDirectoryPath);
 
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
@@ -95,17 +119,17 @@ public partial class MainWindow : Window
         UserSettings.LoadWorkingDayTimeStarts();
         EverydayTaskInfoTemplates.Load();
         UserSettings.LoadUnfinishedTasks();
-        
+
         LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
         TbTodayTasks.Text = TodayTasksText;
-        
+
         TaskInfos.Items.CollectionChanged += Items_CollectionChanged;
 
         foreach (EverydayTaskInfoTemplate template in EverydayTaskInfoTemplates.Items)
         {
             AddEverydayTaskInfoTemplateToStackPanel(template);
         }
-        
+
         Worker = new BackgroundWorker
         {
             WorkerReportsProgress = true,
@@ -116,7 +140,7 @@ public partial class MainWindow : Window
         Worker.RunWorkerAsync();
 
         NotificationMessageContainer notificationMessageContainer = new NotificationMessageContainer();
-        notificationMessageContainer.Manager = Manager;
+        notificationMessageContainer.Manager = NotificationManager;
         BrdNotificationBorder.Child = notificationMessageContainer;
     }
 
@@ -172,7 +196,7 @@ public partial class MainWindow : Window
             {
                 string notificationText =
                     $"Задача \"{task.TaskName}\" в работе уже {Math.Round(activeTimeSpan.TotalMinutes)} минут";
-                
+
                 ShowToast("Task Preparation", notificationText);
                 task.AddNotification();
             }
@@ -184,7 +208,7 @@ public partial class MainWindow : Window
         if (OperatingSystem.IsWindows())
         {
             SystemSounds.Beep.Play();
-            Manager
+            NotificationManager
                 .CreateMessage()
                 .Accent("#1751C3")
                 .Background("#333")
@@ -195,6 +219,7 @@ public partial class MainWindow : Window
                 .Dismiss().WithDelay(TimeSpan.FromSeconds(5))
                 .Queue();
         }
+
         if (OperatingSystem.IsLinux())
         {
             // Используем notify-send для Linux
@@ -211,6 +236,7 @@ public partial class MainWindow : Window
             process.Start();
             process.WaitForExit();
         }
+
         if (OperatingSystem.IsMacOS())
         {
             // Используем osascript для macOS
@@ -307,6 +333,37 @@ public partial class MainWindow : Window
         TbNewEvrTask.Clear();
     }
 
+    private bool CheckSettingsList(IConfigurationRoot config, out List<string> emptySettingsList)
+    {
+        var dictionary = config.GetSection("Settings")
+            .GetChildren()
+            .ToDictionary(x => x.Key, x => x.Value);
+        emptySettingsList = new List<string>();
+        List<string> requiredSettings = new List<string>
+        {
+            "JiraLogin", "JiraPassword", "JiraUriString",  "EvrdNotificationSpan",
+            "TaskNotificationSpan", "TaskDirectoryPath"
+        };
+
+        foreach (var setting in requiredSettings)
+        {
+            if (!dictionary.TryGetValue(setting, out var settingValue))
+            {
+                emptySettingsList.Add(setting);
+                Console.WriteLine(setting);
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(settingValue) || settingValue == "0")
+            {
+                emptySettingsList.Add(setting);
+                Console.WriteLine(setting);
+            }
+        }
+
+        return emptySettingsList.Count == 0;
+    }
+
     #endregion private methods
 
     #region events
@@ -395,11 +452,11 @@ public partial class MainWindow : Window
             catch (Exception exception)
             {
                 var box = MessageBoxManager.GetMessageBoxStandard("Ошибка!",
-                    $"При создании задачи \"{taskNumber}\" произошла ошбибка: {exception}", ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
+                    $"При создании задачи \"{taskNumber}\" произошла ошбибка: {exception}", ButtonEnum.Ok,
+                    MsBox.Avalonia.Enums.Icon.Error,
                     WindowStartupLocation.CenterOwner);
                 var mbResult = await box.ShowAsync();
             }
-            
         }
         else
         {
@@ -528,11 +585,11 @@ public partial class MainWindow : Window
             catch (Exception exception)
             {
                 var box = MessageBoxManager.GetMessageBoxStandard("Ошибка!",
-                    $"При создании задачи \"{tskName}\" произошла ошбибка: {exception}", ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error,
+                    $"При создании задачи \"{tskName}\" произошла ошбибка: {exception}", ButtonEnum.Ok,
+                    MsBox.Avalonia.Enums.Icon.Error,
                     WindowStartupLocation.CenterOwner);
                 await box.ShowAsync();
             }
-            
         }
     }
 
@@ -667,6 +724,7 @@ public partial class MainWindow : Window
         TaskInfos.Save();
         UserSettings.SaveWorkingDayTimeStarts();
         UserSettings.SaveUnfinishedTasks();
+        UserSettings.SaveSettingsBackup();
         EverydayTaskInfoTemplates.Save();
     }
 
@@ -777,6 +835,6 @@ public partial class MainWindow : Window
 
     private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
+        //ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
     }
 }

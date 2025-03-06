@@ -10,7 +10,7 @@ public class TaskInfoCollection : ObservableCollection<TaskInfo>
 
     public TaskInfoCollection(List<TaskInfo> infos)
     {
-        base.Clear();
+        Clear();
         infos.ForEach(info => base.Add(info));
     }
 
@@ -24,7 +24,7 @@ public class TaskInfoCollection : ObservableCollection<TaskInfo>
 
     private List<TaskInfo> GetTodayTasks()
     {
-        return base.Items
+        return Items
             .Where(x => x.LastEditDateTime.Date == DateTime.Today || x.TaskState == TaskState.Started)
             .ToList();
     }
@@ -39,6 +39,6 @@ public class TaskInfoCollection : ObservableCollection<TaskInfo>
 
     private List<TaskInfo> GetActiveTasks()
     {
-        return base.Items.Where(x => x.TaskState == TaskState.Started).ToList();
+        return Items.Where(x => x.TaskState == TaskState.Started).ToList();
     }
 }

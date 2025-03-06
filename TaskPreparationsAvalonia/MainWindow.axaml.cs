@@ -99,7 +99,7 @@ public partial class MainWindow : Window
                 .AddEnvironmentVariables()
                 .Build();
             // Проверяем бэкап
-            if (!CheckSettingsList(backupConfig, out var emptyBackupSettingsList))
+            if (!CheckSettingsList(backupConfig, out _))
             {
                 // Если и он не очень, то возвращаем сообщение об ошибке, с просьбой заполнить
                 throw new Exception("Не удалось загрузить настройки из бэкапа");
@@ -109,14 +109,17 @@ public partial class MainWindow : Window
             File.Copy(UserSettings.SettingsBackupFileFullPath, "appsettings.json", true);
             _config.Reload();
         }
-
-
-        TaskInfo.SetRootFolder(TaskDirectoryPath);
+        
+        if (!string.IsNullOrEmpty(TaskDirectoryPath))
+        {
+            TaskInfo.SetRootFolder(TaskDirectoryPath);
+        }
 
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
         UserSettings.LoadWorkingDayTimeStarts();
+        UserSettings.LoadWorkingDayTimeEnds();
         EverydayTaskInfoTemplates.Load();
         UserSettings.LoadUnfinishedTasks();
 
@@ -558,7 +561,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void btnEvrDaySo_Click(object sender, RoutedEventArgs e)
+    private async void btnEvrDaySo_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button curBtn)
         {
@@ -566,10 +569,7 @@ public partial class MainWindow : Window
             string? tskName = curBtn.Content.ToString();
             try
             {
-                TaskInfo taskInfo = new TaskInfo(tskName);
-                TaskInfos.Items.Add(taskInfo);
-                TaskInfo[] exArr = { taskInfo };
-                TaskInfos.Items.Except(exArr).ToList()
+                TaskInfos.Items.ToList()
                     .ForEach(i =>
                     {
                         if (i.TaskState == TaskState.Started)
@@ -577,6 +577,8 @@ public partial class MainWindow : Window
                             i.Stop();
                         }
                     });
+                TaskInfo taskInfo = new TaskInfo(tskName);
+                TaskInfos.Items.Add(taskInfo);
                 LbTaskInfos.ItemsSource = null;
                 LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
                 TbTodayTasks.Text = TodayTasksText;
@@ -723,6 +725,7 @@ public partial class MainWindow : Window
     {
         TaskInfos.Save();
         UserSettings.SaveWorkingDayTimeStarts();
+        UserSettings.SaveWorkingDayTimeEnds();
         UserSettings.SaveUnfinishedTasks();
         UserSettings.SaveSettingsBackup();
         EverydayTaskInfoTemplates.Save();
@@ -819,6 +822,9 @@ public partial class MainWindow : Window
             {
                 taskInfo.Stop();
             }
+            
+            // Сохраняем время завершения рабочего дня
+            UserSettings.SetWorkingDayTimeEnd(DateTime.Now);
 
             _closingConfirmed = true;
             Close();

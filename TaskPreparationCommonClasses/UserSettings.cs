@@ -10,6 +10,8 @@ public static class UserSettings
     private const string UserSettingsDirectoryName = ".TaskPreparations";
     // Название файла хранящего список записей о времении начала рабочего дня
     private const string WorkingDayTimeStartsFileName = "workingDayTimeStarts.xml";
+    // Название файла хранящего список записей о времении окончания рабочего дня
+    private const string WorkingDayTimeEndsFileName = "workingDayTimeEnds.xml";
     // Название файла хранящего список незаконченных задач на конец рабочего дня
     private const string UnfinishedTasksFileName = "UnfinishedTasks.xml";
     // Название файла бэкапа настроек
@@ -20,8 +22,10 @@ public static class UserSettings
     #region Поля
 
     private static List<DateTime>? _workingDayTimeStarts;
+    private static List<DateTime>? _workingDayTimeEnds;
     private static List<TaskInfo>? _unfinishedTasks = new();
-    private static bool _settingsDirectoryInitizialized = false;
+    private static bool _settingsDirectoryInitizialized;
+    
 
     #endregion
 
@@ -37,9 +41,11 @@ public static class UserSettings
 
     public static DateTime WorkingDayTimeEnd => GetWorkingDayTimeEnd();
     public static List<DateTime>? WorkingDayTimeStarts => _workingDayTimeStarts;
+    public static List<DateTime>? WorkingDayTimeEnds => _workingDayTimeEnds;
     private static string UserSettingsDirectoryFullPath => GetUserSettingsDirectoryFullPath();
     private static string UnfinishedTasksFileFullPath => GetUnfinishedTasksFileFullPath();
     private static string WorkingDayTimeStartsFileFullPath => GetWorkingDayTimeStartsFileFullPath();
+    private static string WorkingDayTimeEndsFileFullPath => GetWorkingDayTimeEndsFileFullPath();
     public static string SettingsBackupFileFullPath => GetSettingsBackupFileFullPath();
 
     
@@ -117,6 +123,11 @@ public static class UserSettings
     {
         return Path.Combine(UserSettingsDirectoryFullPath, WorkingDayTimeStartsFileName);
     }
+    
+    private static string GetWorkingDayTimeEndsFileFullPath()
+    {
+        return Path.Combine(UserSettingsDirectoryFullPath, WorkingDayTimeEndsFileName);
+    }
     private static string GetSettingsBackupFileFullPath()
     {
         return Path.Combine(UserSettingsDirectoryFullPath, SettingsBackupFileName);
@@ -139,6 +150,11 @@ public static class UserSettings
         if (File.Exists(WorkingDayTimeStartsFileName))
         {
             File.Move(WorkingDayTimeStartsFileName, WorkingDayTimeStartsFileFullPath);
+        }
+        
+        if (File.Exists(WorkingDayTimeEndsFileName))
+        {
+            File.Move(WorkingDayTimeEndsFileName, WorkingDayTimeEndsFileFullPath);
         }
 
         if (File.Exists(UnfinishedTasksFileName))
@@ -176,6 +192,24 @@ public static class UserSettings
 
         _workingDayTimeStarts = starts;
     }
+    
+    public static void LoadWorkingDayTimeEnds()
+    {
+        List<DateTime> ends = new List<DateTime>();
+        
+        var loadingPath = _settingsDirectoryInitizialized
+            ? WorkingDayTimeEndsFileFullPath
+            : WorkingDayTimeEndsFileName;
+        
+        XmlSerializer serializer = new XmlSerializer(typeof(List<DateTime>));
+        if (File.Exists(loadingPath))
+        {
+            using FileStream fs = new FileStream(loadingPath, FileMode.OpenOrCreate);
+            ends = (List<DateTime>)serializer.Deserialize(fs)!;
+        }
+
+        _workingDayTimeEnds = ends;
+    }
 
     public static void SaveWorkingDayTimeStarts()
     {
@@ -186,6 +220,28 @@ public static class UserSettings
         using FileStream fs = new FileStream(savingPath, FileMode.Create);
         serializer.Serialize(fs, _workingDayTimeStarts);
     }
+    
+    public static void SaveWorkingDayTimeEnds()
+    {
+        var savingPath = _settingsDirectoryInitizialized
+            ? WorkingDayTimeEndsFileFullPath
+            : WorkingDayTimeEndsFileName;
+        XmlSerializer serializer = new XmlSerializer(_workingDayTimeEnds?.GetType() ?? throw new InvalidOperationException());
+        using FileStream fs = new FileStream(savingPath, FileMode.Create);
+        serializer.Serialize(fs, _workingDayTimeEnds);
+    }
+
+    public static void SetWorkingDayTimeEnd(DateTime endDateTime)
+    {
+        if (WorkingDayTimeEnds != null)
+        {
+            var dateTime = WorkingDayTimeEnds.Find(x => x.Date == endDateTime.Date);
+            WorkingDayTimeEnds.Remove(dateTime);
+            WorkingDayTimeEnds.Add(endDateTime);
+        }
+    }
+
+    
 
     public static void SaveSettingsBackup()
     {

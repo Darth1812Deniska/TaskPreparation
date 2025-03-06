@@ -6,7 +6,7 @@ public class TaskInfo
 {
     #region fields
 
-    private int _notificationsCount = 0;
+    private int _notificationsCount;
     private static string? _rootFolder;
 
     #endregion
@@ -153,8 +153,8 @@ public class TaskInfo
     {
         var taskInfo = obj as TaskInfo;
         return taskInfo != null &&
-               taskInfo.TaskNumber == this.TaskNumber &&
-               taskInfo.TaskName == this.TaskName;
+               taskInfo.TaskNumber == TaskNumber &&
+               taskInfo.TaskName == TaskName;
     }
 
     public override int GetHashCode()

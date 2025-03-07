@@ -48,6 +48,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj" />
+	  <TrimmerRootAssembly Include="TaskPreparationCommonClasses" />
     </ItemGroup>
 
     <ItemGroup>

@@ -6,6 +6,7 @@ public class TaskInfoCollection : ObservableCollection<TaskInfo>
 {
     public TaskInfoCollection()
     {
+        return;
     }
 
     public TaskInfoCollection(List<TaskInfo> infos)

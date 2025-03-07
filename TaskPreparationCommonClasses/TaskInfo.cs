@@ -55,7 +55,6 @@ public class TaskInfo
 
     public TaskInfo()
     {
-        return;
     }
 
     public TaskInfo(string? taskNumber, string? taskName, string? projectName)

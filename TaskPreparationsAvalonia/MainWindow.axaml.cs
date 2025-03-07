@@ -77,12 +77,15 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent();
+        try
+        {
+            InitializeComponent();
+        Console.WriteLine("Init");
         if (!UserSettings.CheckUserSettingsDirectory())
         {
             UserSettings.InitUserSettingsDirectory();
         }
-
+        Console.WriteLine("Проверить настройки в корне");
         // Проверить настройки в корне
         if (!CheckSettingsList(_config, out var emptySettingsList))
         {
@@ -110,11 +113,13 @@ public partial class MainWindow : Window
             _config.Reload();
         }
         
+        Console.WriteLine("Check path");
         if (!string.IsNullOrEmpty(TaskDirectoryPath))
         {
             TaskInfo.SetRootFolder(TaskDirectoryPath);
         }
 
+        Console.WriteLine("Load settings");
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
@@ -123,6 +128,7 @@ public partial class MainWindow : Window
         EverydayTaskInfoTemplates.Load();
         UserSettings.LoadUnfinishedTasks();
 
+        Console.WriteLine("Загрузка на форму списка");
         LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
         TbTodayTasks.Text = TodayTasksText;
 
@@ -133,6 +139,7 @@ public partial class MainWindow : Window
             AddEverydayTaskInfoTemplateToStackPanel(template);
         }
 
+        Console.WriteLine("Старт воркера");
         Worker = new BackgroundWorker
         {
             WorkerReportsProgress = true,
@@ -142,9 +149,18 @@ public partial class MainWindow : Window
         Worker.ProgressChanged += Worker_ProgressChanged;
         Worker.RunWorkerAsync();
 
+        Console.WriteLine("Инициализация менеджера уведомлений");
         NotificationMessageContainer notificationMessageContainer = new NotificationMessageContainer();
         notificationMessageContainer.Manager = NotificationManager;
         BrdNotificationBorder.Child = notificationMessageContainer;
+        Console.WriteLine("Завершение MainWindow()");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
+        }
+        
     }
 
     #endregion
@@ -597,6 +613,7 @@ public partial class MainWindow : Window
 
     private async void Control_OnLoaded(object? sender, RoutedEventArgs e)
     {
+        Console.WriteLine("Control_OnLoaded");
         if (!UserSettings.WorkingDayTimeStarts.Select(x => x.Date).Contains(DateTime.Today))
         {
             var ownerWindow = this;

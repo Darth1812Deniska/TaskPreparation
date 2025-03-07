@@ -15,7 +15,6 @@ public class EverydayTaskInfoTemplate
 
     public EverydayTaskInfoTemplate()
     {
-        return;
     }
 
     public override string? ToString()

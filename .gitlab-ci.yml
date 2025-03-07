@@ -14,7 +14,7 @@ publish-win:
   stage: publish
   script:
     # Сборка и публикация для Windows
-    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained -p:PublishTrimmed=true TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
     # Сохраняем идентификатор задачи в файл
     - echo "$CI_JOB_ID" > publish_win_job_id.txt
   artifacts:
@@ -27,7 +27,7 @@ publish-osx:
   stage: publish
   script:
     # Сборка и публикация для macOS
-    - dotnet publish -c Release -o ./osx-x64/ -r osx-x64 --self-contained -p:PublishTrimmed=true TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    - dotnet publish -c Release -o ./osx-x64/ -r osx-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
     # Сохраняем идентификатор задачи в файл
     - echo "$CI_JOB_ID" > publish_osx_job_id.txt
   artifacts:
@@ -39,7 +39,7 @@ publish-linux:
   stage: publish
   script:
     # Сборка и публикация для Linux
-    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained -p:PublishTrimmed=true TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
+    - dotnet publish -c Release -o ./linux-x64/ -r linux-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
     # Сохраняем идентификатор задачи в файл
     - echo "$CI_JOB_ID" > publish_linux_job_id.txt
   artifacts:

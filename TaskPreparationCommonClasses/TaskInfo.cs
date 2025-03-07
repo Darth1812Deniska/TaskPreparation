@@ -19,22 +19,22 @@ public class TaskInfo
 
     #region properties
 
-    public string TaskNumber { get; set; }
+    public string TaskNumber { get; set; } = null!;
     public string? TaskName { get; set; }
     public string TaskLink => GetTaskLink();
     public string? FullTaskName { get; set; }
     public string SearchString => GetSearchString();
-    public string TaskFolder { get; set; }
+    public string TaskFolder { get; set; } = null!;
     public DateTime CreateDateTime { get; set; }
-    public List<DateTime> TaskStarts { get; set; }
-    public List<DateTime> TaskStops { get; set; }
+    public List<DateTime> TaskStarts { get; set; } = null!;
+    public List<DateTime> TaskStops { get; set; } = null!;
     public List<DateTime> AllChangingDateTimes => GetAllChangingDateTimes();
     public DateTime LastEditDateTime => GetLastEditDateTime();
     public TaskState TaskState { get; set; }
     public double FullTaskDuration => GetFullTaskDuration();
     public double TodayTaskDuration => GetTodayTaskDuration();
     public double RoundedTodayTaskDuration => GetRoundedTodayTaskDuration();
-    public string Note { get; set; }
+    public string Note { get; set; } = null!;
     public string? ProjectName { get; set; }
 
     public static void SetRootFolder(string rootFolder)
@@ -55,6 +55,7 @@ public class TaskInfo
 
     public TaskInfo()
     {
+        return;
     }
 
     public TaskInfo(string? taskNumber, string? taskName, string? projectName)

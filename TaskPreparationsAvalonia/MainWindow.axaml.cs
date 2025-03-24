@@ -49,6 +49,7 @@ public partial class MainWindow : Window
     private string? JiraLogin => Settings?.JiraLogin;
     private string? JiraPassword => Settings?.JiraPassword;
     private string? JiraUriString => Settings?.JiraUriString;
+    private string? JiraUriBrowseString => Settings?.JiraUriBrowse;
 
     private Uri? JiraUri
     {
@@ -114,7 +115,12 @@ public partial class MainWindow : Window
         {
             TaskInfo.SetRootFolder(TaskDirectoryPath);
         }
-
+        
+        if (!string.IsNullOrEmpty(JiraUriBrowseString))
+        {
+            TaskInfo.SetJiraUriBrowse(JiraUriBrowseString);
+        }
+        
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();

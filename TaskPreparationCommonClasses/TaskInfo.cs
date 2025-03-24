@@ -8,12 +8,14 @@ public class TaskInfo
 
     private int _notificationsCount;
     private static string? _rootFolder;
+    private static string? _jiraUriBrowseString;
 
     #endregion
 
     #region Constants
 
     private static string? RootFolder => _rootFolder;
+    private static string? JiraUriBrowseString => _jiraUriBrowseString;
 
     #endregion
 
@@ -37,10 +39,7 @@ public class TaskInfo
     public string Note { get; set; } = null!;
     public string? ProjectName { get; set; }
 
-    public static void SetRootFolder(string rootFolder)
-    {
-        _rootFolder = rootFolder;
-    }
+    
 
     public int NotificationsCount
     {
@@ -93,6 +92,17 @@ public class TaskInfo
         TaskState = TaskState.Started;
     }
 
+    #endregion
+    #region static methods
+    public static void SetRootFolder(string rootFolder)
+    {
+        _rootFolder = rootFolder;
+    }
+
+    public static void SetJiraUriBrowse(string jiraUriBrowse)
+    {
+        _jiraUriBrowseString = jiraUriBrowse;
+    }
     #endregion
 
     #region public methods
@@ -171,7 +181,18 @@ public class TaskInfo
     {
         if (string.IsNullOrEmpty(TaskNumber))
             return string.Empty;
-        return $"http://dsud-jira-new.lanit:8080/browse/{TaskNumber}";
+
+        if (string.IsNullOrEmpty(JiraUriBrowseString))
+        {
+            return string.Empty;
+        }
+        
+        if (JiraUriBrowseString.EndsWith('/'))
+        {
+            return $"{JiraUriBrowseString}{TaskNumber}";
+        }
+
+        return $"{JiraUriBrowseString}/{TaskNumber}";
     }
 
     private double GetRoundedTodayTaskDuration()

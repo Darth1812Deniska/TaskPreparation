@@ -110,17 +110,17 @@ public partial class MainWindow : Window
             File.Copy(UserSettings.SettingsBackupFileFullPath, "appsettings.json", true);
             _config.Reload();
         }
-        
+
         if (!string.IsNullOrEmpty(TaskDirectoryPath))
         {
             TaskInfo.SetRootFolder(TaskDirectoryPath);
         }
-        
+
         if (!string.IsNullOrEmpty(JiraUriBrowseString))
         {
             TaskInfo.SetJiraUriBrowse(JiraUriBrowseString);
         }
-        
+
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.Load();
@@ -266,15 +266,30 @@ public partial class MainWindow : Window
 
     private string GetTodayTasksText()
     {
+        string result = String.Empty;
         string currentDayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(SelectedDate.DayOfWeek);
         string currentDate = SelectedDate.ToString("dd.MM.yyyy");
         var taskInfos = DateTime.Today == SelectedDate
             ? TaskInfos.Items.TodayTasks
             : TaskInfos.Items.GetTasksByDate(SelectedDate);
-        var tasks = taskInfos.Select(x => $"{x.FullTaskName} ({x.RoundedTodayTaskDuration})")
-            .ToList();
-        string joinedTasks = string.Join("\n", tasks);
-        return $"\n*****\n\n{currentDayOfWeek}: {currentDate}\n{joinedTasks}";
+
+        var projects = taskInfos.GroupBy(x => x.ProjectName);
+
+        foreach (var project in projects.OrderBy(x => x.Key))
+        {
+            string projectName = string.IsNullOrEmpty(project.Key) ? "Без проекта" : project.Key;
+
+            var projectTaskInfos = project.ToList();
+            var tasks = projectTaskInfos.Select(x => $"{x.FullTaskName} ({x.RoundedTodayTaskDuration})")
+                .ToList();
+            string joinedTasks = string.Join("\n", tasks);
+            var projectDayDuration = projectTaskInfos.Select(ti => ti.RoundedTodayTaskDuration).Sum();
+            string projectTitle = $"Проект: \"{projectName}\" ({projectDayDuration})";
+            string projectBlock = $"{projectTitle}\n{joinedTasks}";
+            result = string.Concat(result, "\n", projectBlock, "\n");
+        }
+
+        return $"\n*****\n\n{currentDayOfWeek}: {currentDate}\n{result.Trim()}";
     }
 
     private DateTime GetSelectedDate()
@@ -350,7 +365,7 @@ public partial class MainWindow : Window
         emptySettingsList = new List<string>();
         List<string> requiredSettings = new List<string>
         {
-            "JiraLogin", "JiraPassword", "JiraUriString",  "EvrdNotificationSpan",
+            "JiraLogin", "JiraPassword", "JiraUriString", "EvrdNotificationSpan",
             "TaskNotificationSpan", "TaskDirectoryPath"
         };
 
@@ -603,7 +618,8 @@ public partial class MainWindow : Window
 
     private async void Control_OnLoaded(object? sender, RoutedEventArgs e)
     {
-        if (!UserSettings.WorkingDayTimeStarts.Select(x => x.Date).Contains(DateTime.Today))
+        if (UserSettings.WorkingDayTimeStarts != null &&
+            !UserSettings.WorkingDayTimeStarts.Select(x => x.Date).Contains(DateTime.Today))
         {
             var ownerWindow = this;
             SetWorkStartTimeWindow setWorkStartTimeWindow = new SetWorkStartTimeWindow();
@@ -828,7 +844,7 @@ public partial class MainWindow : Window
             {
                 taskInfo.Stop();
             }
-            
+
             // Сохраняем время завершения рабочего дня
             UserSettings.SetWorkingDayTimeEnd(DateTime.Now);
 

@@ -41,13 +41,13 @@ public static class EverydayTaskInfoTemplates
 {
     private const string EverydayTaskInfoTemplateName = "EverydayTaskInfoTemplates.xml";
     private static EverydayTaskInfoTemplateCollection _items;
-    private static string _userSettingsDirectoryPath;
+    private static string? _userSettingsDirectoryPath;
 
     public static EverydayTaskInfoTemplateCollection Items => _items;
-    private static string UserSettingsDirectoryPath => _userSettingsDirectoryPath;
+    private static string? UserSettingsDirectoryPath => _userSettingsDirectoryPath;
     private static string EverydayTaskInfoTemplateFullPath => GetEverydayTaskInfoTemplateFullPath();
         
-    public static void SetUserSettingsDirectoryPath(string path)
+    public static void SetUserSettingsDirectoryPath(string? path)
     {
         _userSettingsDirectoryPath = path;
     }

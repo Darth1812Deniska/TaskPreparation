@@ -24,6 +24,7 @@ using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
 using TaskPreparationCommonClasses;
 using TaskPreparationsAvalonia.AdditionalWindows;
+using Project = TaskPreparationCommonClasses.Project;
 
 namespace TaskPreparationsAvalonia;
 
@@ -121,8 +122,10 @@ public partial class MainWindow : Window
             TaskInfo.SetJiraUriBrowse(JiraUriBrowseString);
         }
 
+        Projects.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         TaskInfos.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
+        Projects.Load();
         TaskInfos.Load();
         UserSettings.LoadWorkingDayTimeStarts();
         UserSettings.LoadWorkingDayTimeEnds();
@@ -745,6 +748,7 @@ public partial class MainWindow : Window
 
     private void MainWindow_OnClosed(object? sender, EventArgs e)
     {
+        Projects.Save();
         TaskInfos.Save();
         UserSettings.SaveWorkingDayTimeStarts();
         UserSettings.SaveWorkingDayTimeEnds();

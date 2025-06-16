@@ -9,8 +9,10 @@ public static class Projects
     private static string? _userSettingsDirectoryPath = string.Empty;
 
     public static List<Project>? Items => _items;
-    public static List<string?> AllProjectsNameList() => GetAllProjectsNameList();
-
+    private static List<string?> AllProjectsNameList => GetAllProjectsNameList();
+    private static List<Project> AllProjectsList => GetAllProjectsList();
+    private static List<Project>? NewProjectsList => GetNewProjectsList();
+    private static List<Project>? UpdatedProjectsList => GetUpdatedProjectsList();
     private static string? UserSettingsDirectoryPath => _userSettingsDirectoryPath;
 
     private static string ProjectsFileFullPath => GetProjectsFileFullPath();
@@ -39,10 +41,10 @@ public static class Projects
         return [];
     }
 
-    public static List<Project> GetAllProjectsList()
+    private static List<Project> GetAllProjectsList()
     {
         List<Project> result = new List<Project>();
-        foreach (var projectName in AllProjectsNameList())
+        foreach (var projectName in AllProjectsNameList)
         {
             if (projectName != null && !string.IsNullOrEmpty(projectName.Trim()))
             {
@@ -53,9 +55,38 @@ public static class Projects
         return result;
     }
 
+    private static List<Project>? GetNewProjectsList()
+    {
+        List<Project>? result = new List<Project>();
+        foreach (var project in AllProjectsList)
+        {
+            if (Items != null && !Items.Contains(project))
+            {
+                result.Add(project);
+            }
+        }
+        return result;
+    }
+
+    private static List<Project> GetUpdatedProjectsList()
+    {
+        List<Project> result = new List<Project>();
+        if (Items != null)
+        {
+            result = (List<Project>)result.Union(Items);
+        }
+
+        if (NewProjectsList != null)
+        {
+            result = (List<Project>)result.Union(NewProjectsList);
+        }
+        
+        return result;
+    }
+
     public static void Load()
     {
-        List<Project>? projects = new();
+        List<Project> projects = new();
         XmlSerializer serializer = new XmlSerializer(typeof(List<Project>));
         if (File.Exists(ProjectsFileFullPath))
         {

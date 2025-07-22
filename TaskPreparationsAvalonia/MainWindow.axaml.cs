@@ -24,6 +24,7 @@ using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
 using TaskPreparationCommonClasses;
 using TaskPreparationsAvalonia.AdditionalWindows;
+using static TaskPreparationCommonClasses.Projects;
 using Project = TaskPreparationCommonClasses.Project;
 
 namespace TaskPreparationsAvalonia;
@@ -868,5 +869,18 @@ public partial class MainWindow : Window
     private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
         //ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
+    }
+
+    private async void ProjectsMenuItem_OnClick(object? sender, RoutedEventArgs e)
+    {
+        /*var updatedProjectsList = UpdatedProjectsList;
+        var allProj = string.Join(",",updatedProjectsList.Select(project=>project.Name)); 
+        MessageBoxManager.GetMessageBoxStandard("Все проекты",
+            allProj, ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Warning,
+            WindowStartupLocation.CenterOwner).ShowAsync();*/
+        var ownerWindow = this;
+        WorkProjectsSettingsWindow window = new WorkProjectsSettingsWindow();
+        var dialogResult = await window.ShowDialog<object?>(ownerWindow);
+        
     }
 }

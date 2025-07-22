@@ -12,7 +12,7 @@ public static class Projects
     private static List<string?> AllProjectsNameList => GetAllProjectsNameList();
     private static List<Project> AllProjectsList => GetAllProjectsList();
     private static List<Project>? NewProjectsList => GetNewProjectsList();
-    private static List<Project>? UpdatedProjectsList => GetUpdatedProjectsList();
+    public static List<Project>? UpdatedProjectsList => GetUpdatedProjectsList();
     private static string? UserSettingsDirectoryPath => _userSettingsDirectoryPath;
 
     private static string ProjectsFileFullPath => GetProjectsFileFullPath();
@@ -32,6 +32,7 @@ public static class Projects
         _userSettingsDirectoryPath = path;
     }
 
+    // Получение всех строковых значений из поля  Название проекта
     private static List<string?> GetAllProjectsNameList()
     {
         if (TaskInfos.Items != null)
@@ -41,6 +42,7 @@ public static class Projects
         return [];
     }
 
+    // Создание объектов на основе списка проектов
     private static List<Project> GetAllProjectsList()
     {
         List<Project> result = new List<Project>();
@@ -52,9 +54,11 @@ public static class Projects
                 result.Add(project);
             }
         }
+
         return result;
     }
 
+    // Получение новых объектов, которые ранее не были сохранены
     private static List<Project>? GetNewProjectsList()
     {
         List<Project>? result = new List<Project>();
@@ -65,22 +69,24 @@ public static class Projects
                 result.Add(project);
             }
         }
+
         return result;
     }
 
+    // Обновленный список объектов
     private static List<Project> GetUpdatedProjectsList()
     {
         List<Project> result = new List<Project>();
         if (Items != null)
         {
-            result = (List<Project>)result.Union(Items);
+            result = result.Union(Items).ToList();
         }
 
         if (NewProjectsList != null)
         {
-            result = (List<Project>)result.Union(NewProjectsList);
+            result = result.Union(NewProjectsList).ToList();
         }
-        
+
         return result;
     }
 

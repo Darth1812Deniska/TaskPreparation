@@ -17,7 +17,7 @@
                 <MenuItem  Header="тестовая кнопка" IsVisible="False" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
                 <MenuItem Header="Настройки">
                     <MenuItem Header="Пользовательские установки"></MenuItem>
-                    <MenuItem Header="Проекты"></MenuItem>
+                    <MenuItem Header="Проекты" Click="ProjectsMenuItem_OnClick"></MenuItem>
                 </MenuItem>
             </Menu>
         </DockPanel>

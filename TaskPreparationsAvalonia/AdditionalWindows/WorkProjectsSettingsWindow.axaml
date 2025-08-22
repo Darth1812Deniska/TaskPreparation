@@ -2,22 +2,32 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d"  
+        Width="600" Height="400"
+        WindowStartupLocation="CenterScreen" 
         x:Class="TaskPreparationsAvalonia.AdditionalWindows.WorkProjectsSettingsWindow"
         Title="Настройки проектов">
-  <Grid RowDefinitions="*,*">
-      <Grid Row="0" ColumnDefinitions="*,*">
-          <Grid Column="0">
-              <Label>Список проектов</Label>
-              <ListBox Name="LbProjectList"></ListBox>
+  <Grid RowDefinitions="*,Auto">
+      <Grid Row="0" ColumnDefinitions="*,2*">
+          <Grid Column="0" RowDefinitions="Auto,*">
+                  <Label Grid.Row="0">Список проектов</Label>
+                  <ListBox Grid.Row="1" Name="LbProjectList" SelectionChanged="LbProjectList_OnSelectionChanged"></ListBox>
           </Grid>
-          <Grid Column="1">
-              
+          <Grid Column="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+              <Label Grid.Column="0" Grid.Row="0">Название проекта</Label>
+              <TextBox Name="TbProjectName" Grid.Column="1" Grid.Row="0" IsReadOnly="True"></TextBox>
+              <Label Grid.Column="0" Grid.Row="1">Путь проекта в TFS</Label>
+              <TextBox Name="TbProjectTfsPath" Grid.Column="1" Grid.Row="1"></TextBox>
+              <Label Grid.Column="0" Grid.Row="2">Путь проекта в Git</Label>
+              <TextBox Name="TbProjectGitPath" Grid.Column="1" Grid.Row="2"></TextBox>
+              <Button Name="BtnApply" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3" HorizontalAlignment="Right" Click="BtnApply_OnClick">Применить</Button>
           </Grid>
-          
       </Grid>
       <Grid Row="1">
-          
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Margin="5" Name="BtnSave" Click="BtnSave_OnClick">Сохранить</Button>
+              <Button Margin="5" Name="BtnCancel" Click="BtnCancel_OnClick">Отменить</Button>
+          </StackPanel>
       </Grid>
   </Grid>
 </Window>

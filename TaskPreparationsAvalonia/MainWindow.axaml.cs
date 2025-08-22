@@ -24,8 +24,8 @@ using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
 using TaskPreparationCommonClasses;
 using TaskPreparationsAvalonia.AdditionalWindows;
-using static TaskPreparationCommonClasses.Projects;
 using Project = TaskPreparationCommonClasses.Project;
+
 
 namespace TaskPreparationsAvalonia;
 
@@ -128,6 +128,7 @@ public partial class MainWindow : Window
         EverydayTaskInfoTemplates.SetUserSettingsDirectoryPath(UserSettings.GetUserSettingsDirectory());
         Projects.Load();
         TaskInfos.Load();
+        Projects.IncludeUpdatedProjectLst();
         UserSettings.LoadWorkingDayTimeStarts();
         UserSettings.LoadWorkingDayTimeEnds();
         EverydayTaskInfoTemplates.Load();
@@ -166,6 +167,11 @@ public partial class MainWindow : Window
         Grid grid = new Grid();
         ColumnDefinition tskColumnDefinition = new ColumnDefinition();
         grid.ColumnDefinitions.Add(tskColumnDefinition);
+        ColumnDefinition editTskColumnDefinition = new ColumnDefinition
+        {
+            Width = GridLength.Auto
+        };
+        grid.ColumnDefinitions.Add(editTskColumnDefinition);
         ColumnDefinition delColumnDefinition = new ColumnDefinition
         {
             Width = GridLength.Auto
@@ -177,6 +183,17 @@ public partial class MainWindow : Window
             Content = template
         };
         tskButton.Click += btnEvrDaySo_Click;
+
+        Button edtTskButton = new Button()
+        {
+            VerticalAlignment = VerticalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            Content = "...",
+            Width = 30
+        };
+        edtTskButton.Click += EdtTskButtonOnClick; 
+        
         Button delButton = new Button
         {
             VerticalAlignment = VerticalAlignment.Stretch,
@@ -189,13 +206,42 @@ public partial class MainWindow : Window
         delButton.Click += DelButton_Click;
 
         grid.Children.Add(tskButton);
+        grid.Children.Add(edtTskButton);
         grid.Children.Add(delButton);
         Grid.SetColumn(tskButton, 0);
-        Grid.SetColumn(delButton, 1);
+        Grid.SetColumn(edtTskButton, 1);
+        Grid.SetColumn(delButton, 2);
 
         grid.Margin = new Thickness(2);
 
         SpEvrdButtons.Children.Add(grid);
+    }
+
+    private async void EdtTskButtonOnClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var ownerWindow = this;
+            EditProjectWindow editProjectWindow = new EditProjectWindow();
+            var dialogResult = await editProjectWindow.ShowDialog<object?>(ownerWindow);
+            if (dialogResult == null)
+            {
+                return;
+            }
+            if (dialogResult is false)
+            {
+                return;
+            }
+
+            if (dialogResult is Project project)
+            {
+                Console.WriteLine(project.Name);
+            }
+        }
+        catch (Exception exception)
+        {
+            throw; // TODO handle exception
+        }
     }
 
     private void CalculateAndSendNotificationForTasks(List<TaskInfo> taskInfos, int? interval)

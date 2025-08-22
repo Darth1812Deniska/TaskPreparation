@@ -92,7 +92,7 @@ public static class Projects
 
     public static void Load()
     {
-        List<Project> projects = new();
+        List<Project>? projects = new();
         XmlSerializer serializer = new XmlSerializer(typeof(List<Project>));
         if (File.Exists(ProjectsFileFullPath))
         {
@@ -100,6 +100,12 @@ public static class Projects
             projects = (List<Project>)serializer.Deserialize(fs);
         }
 
+        _items = projects;
+    }
+
+    public static void IncludeUpdatedProjectLst()
+    {
+        var projects = GetUpdatedProjectsList();
         _items = projects;
     }
 

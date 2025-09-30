@@ -182,7 +182,7 @@ public partial class MainWindow : Window
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = template
         };
-        tskButton.Click += btnEvrDaySo_Click;
+        tskButton.Click += btnEvrDay_Click;
 
         Button edtTskButton = new Button()
         {
@@ -192,8 +192,8 @@ public partial class MainWindow : Window
             Content = "...",
             Width = 30
         };
-        edtTskButton.Click += EdtTskButtonOnClick; 
-        
+        edtTskButton.Click += EdtTskButtonOnClick;
+
         Button delButton = new Button
         {
             VerticalAlignment = VerticalAlignment.Stretch,
@@ -219,28 +219,45 @@ public partial class MainWindow : Window
 
     private async void EdtTskButtonOnClick(object? sender, RoutedEventArgs e)
     {
-        try
+        // Получить родителскую задачу
+        if (sender is Button ediTskBtn)
         {
-            var ownerWindow = this;
-            EditProjectWindow editProjectWindow = new EditProjectWindow();
-            var dialogResult = await editProjectWindow.ShowDialog<object?>(ownerWindow);
-            if (dialogResult == null)
+            if (ediTskBtn.Parent is Grid parentGrid)
             {
-                return;
-            }
-            if (dialogResult is false)
-            {
-                return;
-            }
+                if (parentGrid.Children[0] is Button tskButton)
+                {
+                    if (tskButton.Content != null)
+                    {
+                        string? tskTemplateName = tskButton.Content.ToString();
+                        if (!string.IsNullOrEmpty(tskTemplateName))
+                        {
+                            EverydayTaskInfoTemplate? evrdTmplForEdt =
+                                EverydayTaskInfoTemplates.Items.Find(tskTmp => tskTmp.Name == tskTemplateName);
+                            if (evrdTmplForEdt != null)
+                            {
+                                string? prjName = evrdTmplForEdt.ProjectName;
+                                var ownerWindow = this;
+                                EditProjectWindow editProjectWindow = new EditProjectWindow(prjName);
+                                var dialogResult = await editProjectWindow.ShowDialog<object?>(ownerWindow);
+                                if (dialogResult == null)
+                                {
+                                    return;
+                                }
 
-            if (dialogResult is Project project)
-            {
-                Console.WriteLine(project.Name);
+                                if (dialogResult is false)
+                                {
+                                    return;
+                                }
+
+                                if (dialogResult is Project project)
+                                {
+                                    evrdTmplForEdt.ProjectName = project.Name;
+                                }
+                            }
+                        }
+                    }
+                }
             }
-        }
-        catch (Exception exception)
-        {
-            throw; // TODO handle exception
         }
     }
 
@@ -632,12 +649,20 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void btnEvrDaySo_Click(object? sender, RoutedEventArgs e)
+    private async void btnEvrDay_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button curBtn)
         {
             if (curBtn.Content == null) return;
             string? tskName = curBtn.Content.ToString();
+            string? prjName = String.Empty;
+            EverydayTaskInfoTemplate? evrdTmplForCrt =
+                EverydayTaskInfoTemplates.Items.Find(tskTmp => tskTmp.Name == tskName);
+            if (evrdTmplForCrt != null)
+            {
+                prjName = evrdTmplForCrt.ProjectName;
+            }
+            
             try
             {
                 TaskInfos.Items.ToList()
@@ -648,7 +673,10 @@ public partial class MainWindow : Window
                             i.Stop();
                         }
                     });
-                TaskInfo taskInfo = new TaskInfo(tskName);
+                TaskInfo taskInfo = new TaskInfo(tskName)
+                {
+                    ProjectName = prjName
+                };
                 TaskInfos.Items.Add(taskInfo);
                 LbTaskInfos.ItemsSource = null;
                 LbTaskInfos.ItemsSource = TaskInfos.Items.OrderByDescending(x => x.LastEditDateTime);
@@ -920,13 +948,12 @@ public partial class MainWindow : Window
     private async void ProjectsMenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
         /*var updatedProjectsList = UpdatedProjectsList;
-        var allProj = string.Join(",",updatedProjectsList.Select(project=>project.Name)); 
+        var allProj = string.Join(",",updatedProjectsList.Select(project=>project.Name));
         MessageBoxManager.GetMessageBoxStandard("Все проекты",
             allProj, ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Warning,
             WindowStartupLocation.CenterOwner).ShowAsync();*/
         var ownerWindow = this;
         WorkProjectsSettingsWindow window = new WorkProjectsSettingsWindow();
         var dialogResult = await window.ShowDialog<object?>(ownerWindow);
-        
     }
 }

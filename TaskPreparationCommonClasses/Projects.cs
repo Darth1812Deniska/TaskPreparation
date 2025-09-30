@@ -105,7 +105,7 @@ public static class Projects
 
     public static void IncludeUpdatedProjectLst()
     {
-        var projects = GetUpdatedProjectsList();
+        var projects = UpdatedProjectsList;
         _items = projects;
     }
 

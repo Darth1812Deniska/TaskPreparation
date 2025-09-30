@@ -6,10 +6,20 @@ namespace TaskPreparationsAvalonia.AdditionalWindows;
 
 public partial class EditProjectWindow : Window
 {
-    public EditProjectWindow()
+    public EditProjectWindow(string? projectName)
     {
         InitializeComponent();
         CmbProjectList.ItemsSource = Projects.Items;
+
+        if (!string.IsNullOrEmpty(projectName))
+        {
+            Project? project = Projects.Items?.Find(prj => prj.Name == projectName);
+
+            if (project != null)
+            {
+                CmbProjectList.SelectedItem = project;
+            }
+        }
     }
 
     private void BtnOk_OnClick(object? sender, RoutedEventArgs e)

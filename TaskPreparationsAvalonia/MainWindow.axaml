@@ -13,8 +13,12 @@
     
     <Grid RowDefinitions="Auto,Auto,*, Auto">
         <DockPanel Grid.Row="0">
-            <Menu IsVisible="False" DockPanel.Dock="Top" Margin="0" Padding="0">
-                <MenuItem Header="тестовая кнопка" IsVisible="True" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
+            <Menu IsVisible="True" DockPanel.Dock="Top" Margin="0" Padding="0" Background="Gainsboro">
+                <MenuItem  Header="тестовая кнопка" IsVisible="False" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
+                <MenuItem Header="Настройки">
+                    <MenuItem Header="Пользовательские установки"></MenuItem>
+                    <MenuItem Header="Проекты" Click="ProjectsMenuItem_OnClick"></MenuItem>
+                </MenuItem>
             </Menu>
         </DockPanel>
         <Separator IsVisible="False" Grid.Row="1"></Separator>

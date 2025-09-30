@@ -42,7 +42,7 @@ public static class UserSettings
     public static DateTime WorkingDayTimeEnd => GetWorkingDayTimeEnd();
     public static List<DateTime>? WorkingDayTimeStarts => _workingDayTimeStarts;
     public static List<DateTime>? WorkingDayTimeEnds => _workingDayTimeEnds;
-    private static string UserSettingsDirectoryFullPath => GetUserSettingsDirectoryFullPath();
+    private static string? UserSettingsDirectoryFullPath => GetUserSettingsDirectoryFullPath();
     private static string UnfinishedTasksFileFullPath => GetUnfinishedTasksFileFullPath();
     private static string WorkingDayTimeStartsFileFullPath => GetWorkingDayTimeStartsFileFullPath();
     private static string WorkingDayTimeEndsFileFullPath => GetWorkingDayTimeEndsFileFullPath();
@@ -108,7 +108,7 @@ public static class UserSettings
         return WorkingDayTimeStart.AddHours(9);
     }
 
-    private static string GetUserSettingsDirectoryFullPath()
+    private static string? GetUserSettingsDirectoryFullPath()
     {
         string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         return Path.Combine(appDataPath, UserSettingsDirectoryName);
@@ -165,7 +165,7 @@ public static class UserSettings
         _settingsDirectoryInitizialized = true;
     }
 
-    public static string GetUserSettingsDirectory()
+    public static string? GetUserSettingsDirectory()
     {
         if (_settingsDirectoryInitizialized)
         {

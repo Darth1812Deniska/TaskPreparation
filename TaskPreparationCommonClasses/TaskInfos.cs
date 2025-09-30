@@ -5,21 +5,25 @@ namespace TaskPreparationCommonClasses;
 public static class TaskInfos
 {
     private const string TaskInfosFileName = "TaskInfos.xml";
-    private static TaskInfoCollection _items;
-    private static string _userSettingsDirectoryPath;
+    private static TaskInfoCollection? _items = new();
+    private static string? _userSettingsDirectoryPath = string.Empty;
 
-    public static TaskInfoCollection Items => _items;
+    public static TaskInfoCollection? Items => _items;
 
-    private static string UserSettingsDirectoryPath => _userSettingsDirectoryPath;
+    private static string? UserSettingsDirectoryPath => _userSettingsDirectoryPath;
     private static string TaskInfosFileFullPath => GetTaskInfosFileFullPath();
 
     private static string GetTaskInfosFileFullPath()
     {
+        if (UserSettingsDirectoryPath == null)
+        {
+            throw new Exception("UserSettingsDirectoryPath is null");
+        }
         return Path.Combine(UserSettingsDirectoryPath, TaskInfosFileName);
     }
 
 
-    public static void SetUserSettingsDirectoryPath(string path)
+    public static void SetUserSettingsDirectoryPath(string? path)
     {
         _userSettingsDirectoryPath = path;
     }
@@ -43,14 +47,12 @@ public static class TaskInfos
         {
             MoveTaskInfos();
         }
-        TaskInfoCollection orderInfos = new TaskInfoCollection();
+        TaskInfoCollection? orderInfos = new TaskInfoCollection();
         XmlSerializer serializer = new XmlSerializer(typeof(TaskInfoCollection));
         if (File.Exists(TaskInfosFileFullPath))
         {
-            using (FileStream fs = new FileStream(TaskInfosFileFullPath, FileMode.OpenOrCreate))
-            {
-                orderInfos = (TaskInfoCollection)serializer.Deserialize(fs);
-            }
+            using FileStream fs = new FileStream(TaskInfosFileFullPath, FileMode.OpenOrCreate);
+            orderInfos = (TaskInfoCollection)serializer.Deserialize(fs);
         }
 
         _items = orderInfos;
@@ -58,10 +60,13 @@ public static class TaskInfos
 
     public static void Save()
     {
-        XmlSerializer serializer = new XmlSerializer(_items.GetType());
-        using (FileStream fs = new FileStream(TaskInfosFileFullPath, FileMode.Create))
+        if (_items != null)
         {
-            serializer.Serialize(fs, _items);
+            XmlSerializer serializer = new XmlSerializer(_items.GetType());
+            using (FileStream fs = new FileStream(TaskInfosFileFullPath, FileMode.Create))
+            {
+                serializer.Serialize(fs, _items);
+            }
         }
     }
 }

@@ -2,20 +2,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" 
+        mc:Ignorable="d"
         x:Class="TaskPreparationsAvalonia.AdditionalWindows.SetWorkStartTimeWindow"
-        Title="Время начала рабочего дня"  
-        Width="250" 
-        WindowStartupLocation="CenterScreen" 
+        Title="Время начала рабочего дня"
+        Width="250"
+        WindowStartupLocation="CenterScreen"
         SizeToContent="Height"
         CanResize="False">
-	<Grid RowDefinitions="*,*">
+    <Grid RowDefinitions="*,*">
 
-        <TimePicker Name="DtupDateSelect" Grid.Row="0" HorizontalAlignment="Stretch"/>
+        <TimePicker Name="DtupDateSelect" Grid.Row="0" HorizontalAlignment="Stretch" />
         <Grid Grid.Row="1" ColumnDefinitions="*,*">
 
-            <Button Name="BtnOk" Grid.Column="0" Content="ОК" Click="btnOK_Click" Height="30" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
-            <Button Name="BtnCancel" Grid.Column="1" Content="Отмена" Click="btnCancel_Click" Height="30" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+            <Button Name="BtnOk" Grid.Column="0" Content="ОК" Click="btnOK_Click" Height="30"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Name="BtnCancel" Grid.Column="1" Content="Отмена" Click="btnCancel_Click" Height="30"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
         </Grid>
     </Grid>
 </Window>

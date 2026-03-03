@@ -20,6 +20,8 @@ using Dapplo.Jira;
 using Dapplo.Jira.Entities;
 using Dapplo.Jira.Query;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Windows.AppNotifications;
+using Microsoft.Windows.AppNotifications.Builder;
 using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
 using TaskPreparationCommonClasses;
@@ -156,6 +158,8 @@ public partial class MainWindow : Window
         NotificationMessageContainer notificationMessageContainer = new NotificationMessageContainer();
         notificationMessageContainer.Manager = NotificationManager;
         BrdNotificationBorder.Child = notificationMessageContainer;
+        
+        
     }
 
     #endregion
@@ -294,6 +298,14 @@ public partial class MainWindow : Window
                 .Dismiss().WithButton("OK", button => { })
                 .Dismiss().WithDelay(TimeSpan.FromSeconds(5))
                 .Queue();
+            
+            var builder = new AppNotificationBuilder()
+                .AddText(title)
+                .AddText(message);
+
+            // Создаем и показываем уведомление
+            AppNotification notification = builder.BuildNotification();
+            AppNotificationManager.Default.Show(notification);
         }
 
         if (OperatingSystem.IsLinux())
@@ -662,7 +674,7 @@ public partial class MainWindow : Window
             {
                 prjName = evrdTmplForCrt.ProjectName;
             }
-            
+
             try
             {
                 TaskInfos.Items.ToList()
@@ -940,18 +952,23 @@ public partial class MainWindow : Window
 
     #endregion
 
-    private async void MenuItem_OnClick(object? sender, RoutedEventArgs e)
+    private void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        //ShowToast("тест", "233adsfgasfgafsdg sdfgsdfgfsd dsgfdgdfsg");
+        var builder = new AppNotificationBuilder()
+            // Добавляем аргументы, чтобы понимать, на какое уведомление кликнули
+            // Заголовок (первый текст жирный)
+            .AddText("Заголовок уведомления")
+            // Сообщение (второй текст обычный)
+            .AddText("Привет! Это тестовое сообщение из Avalonia!");
+            // Можно добавить кнопку (опционально)
+
+        // Создаем и показываем уведомление
+        AppNotification notification = builder.BuildNotification();
+        AppNotificationManager.Default.Show(notification);
     }
 
     private async void ProjectsMenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        /*var updatedProjectsList = UpdatedProjectsList;
-        var allProj = string.Join(",",updatedProjectsList.Select(project=>project.Name));
-        MessageBoxManager.GetMessageBoxStandard("Все проекты",
-            allProj, ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Warning,
-            WindowStartupLocation.CenterOwner).ShowAsync();*/
         var ownerWindow = this;
         WorkProjectsSettingsWindow window = new WorkProjectsSettingsWindow();
         var dialogResult = await window.ShowDialog<object?>(ownerWindow);

@@ -9,6 +9,8 @@
         <ApplicationIcon>assets\pics\icon.ico</ApplicationIcon>
 		<EnableWindowsTargeting>true</EnableWindowsTargeting>
         <WindowsPackageType>None</WindowsPackageType>
+        <AppxPackage>false</AppxPackage>
+        <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
       <NoWarn>1701;1702;NU1302</NoWarn>

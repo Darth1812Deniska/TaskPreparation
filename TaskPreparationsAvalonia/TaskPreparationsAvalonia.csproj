@@ -1,7 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
+        <!-- Важно: оставляем суффикс windows для Windows-сборок -->
+        <TargetFramework Condition="'$(OS)' == 'Windows_NT'">net8.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework Condition="'$(OS)' != 'Windows_NT'">net8.0</TargetFramework>
         <Nullable>enable</Nullable>
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
         <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -19,6 +21,10 @@
       <NoWarn>1701;1702;NU1302</NoWarn>
     </PropertyGroup>
 
+    <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+        <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
+    </ItemGroup>
+    
     <ItemGroup>
         <PackageReference Include="Avalonia" Version="11.3.2" />
         <PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
@@ -34,7 +40,6 @@
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.7" />
         <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.7" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.7" />
-        <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
         <PackageReference Include="Notification.Avalonia" Version="2.1.0" />
         <PackageReference Include="NUnit" Version="4.3.2" />
         <PackageReference Include="System.Windows.Extensions" Version="9.0.7" />

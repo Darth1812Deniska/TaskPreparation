@@ -20,8 +20,12 @@ using Dapplo.Jira;
 using Dapplo.Jira.Entities;
 using Dapplo.Jira.Query;
 using Microsoft.Extensions.Configuration;
+
+#if WINDOWS
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
+#endif
+
 using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
 using TaskPreparationCommonClasses;
@@ -158,8 +162,6 @@ public partial class MainWindow : Window
         NotificationMessageContainer notificationMessageContainer = new NotificationMessageContainer();
         notificationMessageContainer.Manager = NotificationManager;
         BrdNotificationBorder.Child = notificationMessageContainer;
-        
-        
     }
 
     #endregion
@@ -298,7 +300,7 @@ public partial class MainWindow : Window
                 .Dismiss().WithButton("OK", button => { })
                 .Dismiss().WithDelay(TimeSpan.FromSeconds(5))
                 .Queue();
-            
+#if WINDOWS
             var builder = new AppNotificationBuilder()
                 .AddText(title)
                 .AddText(message);
@@ -306,6 +308,7 @@ public partial class MainWindow : Window
             // Создаем и показываем уведомление
             AppNotification notification = builder.BuildNotification();
             AppNotificationManager.Default.Show(notification);
+#endif
         }
 
         if (OperatingSystem.IsLinux())
@@ -954,17 +957,19 @@ public partial class MainWindow : Window
 
     private void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
+#if WINDOWS
         var builder = new AppNotificationBuilder()
             // Добавляем аргументы, чтобы понимать, на какое уведомление кликнули
             // Заголовок (первый текст жирный)
             .AddText("Заголовок уведомления")
             // Сообщение (второй текст обычный)
             .AddText("Привет! Это тестовое сообщение из Avalonia!");
-            // Можно добавить кнопку (опционально)
+        // Можно добавить кнопку (опционально)
 
         // Создаем и показываем уведомление
         AppNotification notification = builder.BuildNotification();
         AppNotificationManager.Default.Show(notification);
+#endif
     }
 
     private async void ProjectsMenuItem_OnClick(object? sender, RoutedEventArgs e)

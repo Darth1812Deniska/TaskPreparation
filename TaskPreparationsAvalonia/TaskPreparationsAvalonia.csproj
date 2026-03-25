@@ -2,7 +2,7 @@
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <!-- Важно: оставляем суффикс windows для Windows-сборок -->
-        
+
         <!--<TargetFramework >net8.0</TargetFramework>-->
         <TargetFramework Condition="'$(OS)' == 'Windows_NT'">net8.0-windows10.0.19041.0</TargetFramework>
         <TargetFramework Condition="'$(OS)' != 'Windows_NT'">net8.0</TargetFramework>
@@ -11,71 +11,77 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <ApplicationIcon>assets\pics\icon.ico</ApplicationIcon>
-		<EnableWindowsTargeting>true</EnableWindowsTargeting>
+        <EnableWindowsTargeting>true</EnableWindowsTargeting>
         <WindowsPackageType>None</WindowsPackageType>
         <AppxPackage>false</AppxPackage>
         <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
     </PropertyGroup>
+
+    <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <WindowsAppSDKSelfContained >true</WindowsAppSDKSelfContained>  <!-- Включить SDK в сборку -->
+    </PropertyGroup>
+
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <NoWarn>1701;1702;NU1302</NoWarn>
+        <NoWarn>1701;1702;NU1302</NoWarn>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-      <NoWarn>1701;1702;NU1302</NoWarn>
+        <NoWarn>1701;1702;NU1302</NoWarn>
     </PropertyGroup>
 
     <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-        <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
+        <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005"/>
     </ItemGroup>
-    
+
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="11.3.2" />
-        <PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
-        <PackageReference Include="Avalonia.Labs.Notifications" Version="11.3.0" />
-        <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
-        <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.2" />
+        <PackageReference Include="Avalonia" Version="11.3.2"/>
+        <PackageReference Include="Avalonia.Desktop" Version="11.3.2"/>
+        <PackageReference Include="Avalonia.Labs.Notifications" Version="11.3.0"/>
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2"/>
+        <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.2"/>
         <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.2" />
-        <PackageReference Include="Dapplo.Jira" Version="1.1.47" />
-        <PackageReference Include="MessageBox.Avalonia" Version="3.2.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="9.0.7" />
-        <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.7" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.7" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.7" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.7" />
-        <PackageReference Include="Notification.Avalonia" Version="2.1.0" />
-        <PackageReference Include="NUnit" Version="4.3.2" />
-        <PackageReference Include="System.Windows.Extensions" Version="9.0.7" />
+        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.2"/>
+        <PackageReference Include="Dapplo.Jira" Version="1.1.47"/>
+        <PackageReference Include="MessageBox.Avalonia" Version="3.2.0"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="9.0.7"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.7"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.7"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.7"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.7"/>
+        <PackageReference Include="Notification.Avalonia" Version="2.1.0"/>
+        <PackageReference Include="NUnit" Version="4.3.2"/>
+        <PackageReference Include="System.Windows.Extensions" Version="9.0.7"/>
     </ItemGroup>
 
     <ItemGroup>
-      <AvaloniaResource Include="assets\**" />
+        <AvaloniaResource Include="assets\**"/>
     </ItemGroup>
 
     <ItemGroup>
-      <None Update="appsettings.json">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
+        <None Update="appsettings.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj" />
-	  <TrimmerRootAssembly Include="TaskPreparationCommonClasses" />
+        <ProjectReference Include="..\TaskPreparationCommonClasses\TaskPreparationCommonClasses.csproj"/>
+        <TrimmerRootAssembly Include="TaskPreparationCommonClasses"/>
     </ItemGroup>
 
     <ItemGroup>
-      <Reference Include="System.Windows.Extensions">
-        <HintPath>bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Windows.Extensions.dll</HintPath>
-      </Reference>
+        <Reference Include="System.Windows.Extensions">
+            <HintPath>bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Windows.Extensions.dll</HintPath>
+        </Reference>
     </ItemGroup>
 
     <ItemGroup>
-      <Compile Update="AdditionalWindows\WorkProjectsSettingsWindow.axaml.cs">
-        <DependentUpon>WorkProjectsSettingsWindow.axaml</DependentUpon>
-        <SubType>Code</SubType>
-      </Compile>
-      <Compile Update="AdditionalWindows\EditProjectWindow.axaml.cs">
-        <DependentUpon>EditProjectWindow.axaml</DependentUpon>
-        <SubType>Code</SubType>
-      </Compile>
+        <Compile Update="AdditionalWindows\WorkProjectsSettingsWindow.axaml.cs">
+            <DependentUpon>WorkProjectsSettingsWindow.axaml</DependentUpon>
+            <SubType>Code</SubType>
+        </Compile>
+        <Compile Update="AdditionalWindows\EditProjectWindow.axaml.cs">
+            <DependentUpon>EditProjectWindow.axaml</DependentUpon>
+            <SubType>Code</SubType>
+        </Compile>
     </ItemGroup>
 </Project>

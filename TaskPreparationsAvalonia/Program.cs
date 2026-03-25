@@ -1,5 +1,12 @@
 ﻿using System;
+using System.IO;
+using System.Runtime.InteropServices;
 using Avalonia;
+
+#if WINDOWS
+using Microsoft.Windows.AppLifecycle;
+#endif
+
 
 namespace TaskPreparationsAvalonia;
 
@@ -14,6 +21,8 @@ class Program
         BuildAvaloniaApp()
             .StartWithClassicDesktopLifetime(args);
     }
+    
+    
     
 
     // Avalonia configuration, don't remove; also used by visual designer.

@@ -958,17 +958,25 @@ public partial class MainWindow : Window
     private void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
 #if WINDOWS
-        var builder = new AppNotificationBuilder()
-            // Добавляем аргументы, чтобы понимать, на какое уведомление кликнули
-            // Заголовок (первый текст жирный)
-            .AddText("Заголовок уведомления")
-            // Сообщение (второй текст обычный)
-            .AddText("Привет! Это тестовое сообщение из Avalonia!");
-        // Можно добавить кнопку (опционально)
+        try
+        {
+            var builder = new AppNotificationBuilder()
+                // Добавляем аргументы, чтобы понимать, на какое уведомление кликнули
+                // Заголовок (первый текст жирный)
+                .AddText("Заголовок уведомления")
+                // Сообщение (второй текст обычный)
+                .AddText("Привет! Это тестовое сообщение из Avalonia!");
+            // Можно добавить кнопку (опционально)
 
-        // Создаем и показываем уведомление
-        AppNotification notification = builder.BuildNotification();
-        AppNotificationManager.Default.Show(notification);
+            // Создаем и показываем уведомление
+            AppNotification notification = builder.BuildNotification();
+            AppNotificationManager.Default.Show(notification);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception);
+        }
+        
 #endif
     }
 

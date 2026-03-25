@@ -27,7 +27,7 @@ public class NotificationManager: IDisposable
             // Теперь пробуем получить менеджер уведомлений
             _notificationManager = AppNotificationManager.Default;
             _notificationManager.NotificationInvoked += OnNotificationInvoked;
-            //_notificationManager.Register();
+            _notificationManager.Register();
             _isInitialized = true;
             
             Console.WriteLine("Notification manager initialized successfully");

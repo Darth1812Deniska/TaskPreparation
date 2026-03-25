@@ -4,19 +4,38 @@ stages:
   - build
   - publish
   - release
+  
+# Общие переменные
+variables:
+  DOTNET_VERSION: '8.0.x'
+  CONFIGURATION: 'Release'
 
 build:
   stage: build
   script:
-    - 'dotnet build TaskPreparation.sln'
+    # Просто восстанавливаем пакеты и проверяем сборку (без Windows-специфичных частей)
+    - dotnet restore TaskPreparation.sln
+    - dotnet build TaskPreparation.sln -c $CONFIGURATION --no-restore
+  artifacts:
+    paths:
+      - ./
+    expire_in: 1 hour
 
 publish-win:
   stage: publish
+  tags:
+    - saas-windows-medium-amd64
   script:
-    # Сборка и публикация для Windows
-    - dotnet publish -c Release -o ./win-x64/ -r win-x64 --self-contained TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj
-    # Сохраняем идентификатор задачи в файл
-    - echo "$CI_JOB_ID" > publish_win_job_id.txt
+    # Для Windows нужно использовать PowerShell команды
+    - |
+      # Проверяем версию .NET
+      dotnet --version
+      
+      # Публикуем для Windows
+      dotnet publish TaskPreparationsAvalonia/TaskPreparationsAvalonia.csproj -c Release -o ./win-x64/ -r win-x64 --self-contained -f net8.0-windows10.0.19041.0
+      
+      # Сохраняем идентификатор задачи
+      echo "$CI_JOB_ID" | Out-File -FilePath publish_win_job_id.txt -Encoding utf8
   artifacts:
     paths:
       - ./win-x64/

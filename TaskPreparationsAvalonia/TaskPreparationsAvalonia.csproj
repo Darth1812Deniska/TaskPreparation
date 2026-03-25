@@ -2,6 +2,9 @@
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <!-- Важно: оставляем суффикс windows для Windows-сборок -->
+        
+        <!--<TargetFramework >net8.0</TargetFramework>-->
+        <TargetFramework >net8.0-windows10.0.19041.0</TargetFramework>
         <TargetFramework Condition="'$(OS)' == 'Windows_NT'">net8.0-windows10.0.19041.0</TargetFramework>
         <TargetFramework Condition="'$(OS)' != 'Windows_NT'">net8.0</TargetFramework>
         <Nullable>enable</Nullable>
@@ -21,7 +24,7 @@
       <NoWarn>1701;1702;NU1302</NoWarn>
     </PropertyGroup>
 
-    <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
         <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
     </ItemGroup>
     

@@ -1,10 +1,13 @@
+#if WINDOWS
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppLifecycle;
+#endif
 using System;
 namespace TaskPreparationsAvalonia;
 
 public class NotificationManager: IDisposable
 {
+#if WINDOWS
     private bool _isRegistered = false;
     private bool _isInitialized = false;
     private AppNotificationManager? _notificationManager;
@@ -58,4 +61,18 @@ public class NotificationManager: IDisposable
     {
         Unregister();
     }
+#else
+        // Пустая реализация для других платформ
+        public NotificationManager() { }
+        
+        public void Init() { }
+        
+        public void ShowNotification(string title, string message) 
+        {
+            // Можно добавить fallback на консоль или лог
+            Console.WriteLine($"🔔 {title}: {message}");
+        }
+        
+        public void Dispose() { }
+#endif
 }

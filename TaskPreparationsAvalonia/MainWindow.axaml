@@ -14,7 +14,7 @@
     <Grid RowDefinitions="Auto,Auto,*, Auto">
         <DockPanel Grid.Row="0">
             <Menu IsVisible="True" DockPanel.Dock="Top" Margin="0" Padding="0" Background="Gainsboro">
-                <MenuItem  Header="тестовая кнопка" IsVisible="False" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
+                <MenuItem  Header="тестовая кнопка" IsVisible="True" Margin="0" Padding="0" Click="MenuItem_OnClick"/>
                 <MenuItem Header="Настройки">
                     <MenuItem Header="Пользовательские установки"></MenuItem>
                     <MenuItem Header="Проекты" Click="ProjectsMenuItem_OnClick"></MenuItem>

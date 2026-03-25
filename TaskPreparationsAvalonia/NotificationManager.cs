@@ -1,7 +1,6 @@
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppLifecycle;
 using System;
-using System.Collections.Generic;
 namespace TaskPreparationsAvalonia;
 
 public class NotificationManager: IDisposable
